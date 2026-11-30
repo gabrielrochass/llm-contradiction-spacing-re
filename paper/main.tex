@@ -73,23 +73,48 @@ CIn/UFPE, 2026.2.}}
 % ---- Resumo -----------------------------------------------------------------
 \selectlanguage{brazil}
 \begin{abstract}
-\PENDING{Escrever resumo em portugu\^es. O resumo deve conter:
-contexto (LLMs para an\'alise de requisitos), problema (efeito da
-dist\^ancia entre requisitos contradit\'orios), m\'etodo (experimento
-controlado com 3 LLMs, 120 requisitos, varia\c{c}\~ao de
-espa\c{c}amento 1--119), principais resultados e conclus\~ao.
-Aproximadamente 150--200 palavras.}
+Modelos de linguagem de grande escala (LLMs) s\~ao cada vez mais
+utilizados para detectar defeitos em especifica\c{c}\~oes de
+requisitos, por\'em pouco se sabe sobre como a \emph{dist\^ancia}
+entre requisitos contradit\'orios afeta a acur\'acia da
+detec\c{c}\~ao. Este trabalho apresenta um experimento controlado
+com tr\^es LLMs (DeepSeek~V4~Flash, Llama~3.1~8B e Mistral~Nemo),
+avaliados sobre uma especifica\c{c}\~ao sint\'etica de 120
+requisitos na qual pares contradit\'orios s\~ao posicionados com
+separa\c{c}\~oes de 1 a 119 itens. Os resultados n\~ao revelam
+tend\^encia monot\^onica entre dist\^ancia e taxa de detec\c{c}\~ao
+--- entretanto, essa aus\^encia de efeito decorre de um problema
+mais fundamental: a tarefa de detec\c{c}\~ao em si falha sob
+processamento em lote. Taxas de falso alarme de 82--100\% indicam
+que os modelos fabricam defeitos em lotes limpos. Controles de
+isolamento (N=1) demonstram que DeepSeek e Mistral atingem 83--100\%
+de acerto quando avaliam requisitos individualmente, mas o desempenho
+colapsa para 0--25\% em lotes. Os achados sugerem que a an\'alise
+autom\'atica de contradi\c{c}\~oes deve ser conduzida por pares ou
+requisitos isolados, n\~ao sobre especifica\c{c}\~oes completas em
+um \'unico prompt.
 \end{abstract}
 \selectlanguage{english}
 
 % ---- Abstract ---------------------------------------------------------------
 \begin{abstract}
-\PENDING{Write English abstract. Should mirror the resumo: context
-(LLMs for requirements analysis), problem (effect of spacing between
-contradictory requirements on detection accuracy), method (controlled
-experiment with 3 LLMs, 120-requirement specification, spacing
-1--119 items), key results, and conclusion.
-Approximately 150--200 words.}
+Large language models (LLMs) are increasingly used to detect defects
+in requirements specifications, yet little is known about how the
+\emph{distance} between contradictory requirements affects detection
+accuracy. We present a controlled experiment with three LLMs
+(DeepSeek~V4~Flash, Llama~3.1~8B, and Mistral~Nemo), evaluated on a
+synthetic 120-requirement specification in which contradictory pairs
+are placed at separations ranging from 1 to 119 intervening items.
+Results show no monotonic trend between distance and hit
+rate---however, this null effect stems from a more fundamental
+problem: the detection task itself fails under batch processing.
+False alarm rates of 82--100\% indicate that models fabricate defects
+in clean batches. Isolation controls ($N = 1$) demonstrate that
+DeepSeek and Mistral achieve 83--100\% accuracy when evaluating
+single requirements, but performance collapses to 0--25\% in
+batches. These findings suggest that automated contradiction analysis
+should be conducted on individual requirement pairs rather than on
+full specifications in a single prompt.
 \end{abstract}
 
 % =============================================================================
@@ -545,56 +570,332 @@ request structured JSON output:
 \label{sec:results}
 % =============================================================================
 
-\PENDING{Apresentar os resultados do experimento.  Esta se\c{c}\~ao
-deve conter: (1) resultados dos controles validando o setup
-experimental, (2) resultados do experimento principal T2 mostrando
-hit rate por dist\^ancia de separa\c{c}\~ao para cada modelo,
-(3) resultados do experimento de suporte T1 mostrando hit rate por
-batch size, posi\c{c}\~ao e tipo de defeito, (4) an\'alise de false
-alarm rates, (5) intervalos de confian\c{c}a Wilson.}
+This section presents the experimental results.  We first report
+false alarm rates, which establish the baseline against which all hit
+rates must be interpreted.  We then present the main experiment (T2)
+on contradiction spacing, followed by the support experiment (T1) on
+intrinsic defect detection, and finally the control conditions.
 
-% --- T2 tables ---
-% \input{tables/tab_t2_separation.tex}
-% \input{tables/tab_t2_pair.tex}
-% \input{tables/tab_false_alarm_t2.tex}
-% \input{tables/tab_t2_open.tex}
+% -----------------------------------------------------------------------------
+\subsection{False Alarm Rates}
+\label{sec:results:falsealarm}
+% -----------------------------------------------------------------------------
 
-% --- T1 tables ---
-% \input{tables/tab_t1_size.tex}
-% \input{tables/tab_t1_position.tex}
-% \input{tables/tab_t1_heatmap.tex}
-% \input{tables/tab_t1_defect.tex}
-% \input{tables/tab_false_alarm_t1.tex}
-% \input{tables/tab_t1_marker.tex}
-% \input{tables/tab_t1_iso.tex}
-% \input{tables/tab_t1_label.tex}
+Tables~\ref{tab:false-alarm-t2} and~\ref{tab:false-alarm-t1} report
+the false alarm rates measured on clean batches containing no injected
+defects.
 
-% \begin{figure}[htbp]
-%   \centering
-%   \includegraphics[width=0.9\textwidth]{figs/fig_t2_separation.png}
-%   \caption{Hit rate vs.\ contradiction spacing distance for T2 across all three models.}
-%   \label{fig:t2_hitrate}
-% \end{figure}
+\input{tables/tab_false_alarm_t2.tex}
+\input{tables/tab_false_alarm_t1.tex}
 
-% \begin{figure}[htbp]
-%   \centering
-%   \includegraphics[width=0.9\textwidth]{figs/fig_t1_heatmap.png}
-%   \caption{Hit rate heatmap for T1 across batch size, position, and defect type.}
-%   \label{fig:t1_heatmap}
-% \end{figure}
+For contradiction detection (T2\_CLEAN, $n = 40$ runs per model),
+Llama~3.1~8B and Mistral~Nemo both produced a 100.0\% false alarm
+rate---they reported at least one contradiction in every clean batch.
+DeepSeek~V4~Flash produced a false alarm rate of 82.5\%.  For
+intrinsic defect detection (T1\_CLEAN, $n = 20$ runs per model),
+the pattern is similar: Llama and Mistral reached 100.0\%, while
+DeepSeek reached 90.0\%.  These rates indicate that all three models
+strongly over-detect, fabricating defects even when the specification
+is entirely clean.
+
+% -----------------------------------------------------------------------------
+\subsection{T2: Contradiction Detection by Separation Distance}
+\label{sec:results:t2}
+% -----------------------------------------------------------------------------
+
+Table~\ref{tab:t2-separation} and Figure~\ref{fig:t2_hitrate} show
+the hit rate for contradiction detection as a function of the
+separation distance $d$ between the two contradictory requirements.
+
+\input{tables/tab_t2_separation.tex}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\textwidth]{figs/fig_t2_separation.png}
+  \caption{Hit rate vs.\ contradiction spacing distance for T2 across all three models.}
+  \label{fig:t2_hitrate}
+\end{figure}
+
+DeepSeek~V4~Flash achieved its highest hit rate at $d = 10$
+(34.4\%, 95\% CI: 20.4--51.7) and its lowest at $d = 40$ (9.4\%,
+CI: 3.2--24.2).  Mistral~Nemo showed peak performance at $d = 119$
+(31.2\%, CI: 18.0--48.6) and $d = 1$ (28.1\%, CI: 15.6--45.4),
+with a trough at $d = 10$ and $d = 80$ (both 6.2\%, CI:
+1.7--20.1).  Llama~3.1~8B achieved only a single non-zero result at
+$d = 1$ (6.2\%, CI: 1.7--20.1) and registered 0.0\% (CI:
+0.0--10.7) at all other separations.
+
+No monotonic trend is apparent for any model.  The confidence
+intervals are wide and largely overlapping across separation levels,
+indicating that the variation is consistent with random fluctuation
+rather than a systematic spacing effect.
+
+Table~\ref{tab:t2-pair} presents the hit rate broken down by
+contradiction pair.
+
+\input{tables/tab_t2_pair.tex}
+
+Substantial variation exists across pairs.  CONTRA-07 (medical
+records access restriction vs.\ open access) was the most
+consistently detected, with DeepSeek achieving 40.0\% (CI:
+21.9--61.3) and Mistral 60.0\% (CI: 38.7--78.1).  By contrast,
+CONTRA-02, CONTRA-04, and CONTRA-05 were among the hardest, with
+most models at or near 0\%.  Llama registered 0.0\% on six of the
+eight pairs and only 5.0\% on the remaining two (CONTRA-01 and
+CONTRA-06).
+
+Table~\ref{tab:t2-open} reports the T2\_OPEN condition, comparing
+default and abstention prompts at extreme separations ($d \in \{1,
+119\}$).
+
+\input{tables/tab_t2_open.tex}
+
+% -----------------------------------------------------------------------------
+\subsection{T1: Intrinsic Defect Detection}
+\label{sec:results:t1}
+% -----------------------------------------------------------------------------
+
+Table~\ref{tab:t1-defect} presents the T1 hit rate by defect type,
+aggregated across all batch sizes and positions.
+
+\input{tables/tab_t1_defect.tex}
+
+Ambiguity was the most detectable defect type: DeepSeek achieved
+25.0\% (CI: 13.8--41.1) and Mistral 19.4\% (CI: 9.8--35.0).
+Incompleteness was detected at near-zero rates (DeepSeek 0.0\%,
+Mistral 2.8\%, Llama 2.8\%).  Unverifiability was entirely
+undetected across all three models (0.0\%, CI: 0.0--9.6).
+
+Tables~\ref{tab:t1-size} and~\ref{tab:t1-position} show the hit
+rate by batch size and by defect position, respectively.
+
+\input{tables/tab_t1_size.tex}
+\input{tables/tab_t1_position.tex}
+
+Hit rates by batch size ranged from 0.0\% to 11.1\% across all
+models and sizes, with no clear monotonic relationship between batch
+size and detection accuracy.  By position, the rates were similarly
+low (0.0--19.4\%) with no consistent positional effect discernible
+across models.
+
+Table~\ref{tab:t1-heatmap} and Figure~\ref{fig:t1_heatmap} provide
+the full cross-tabulation of batch size and position.
+
+\input{tables/tab_t1_heatmap.tex}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\textwidth]{figs/fig_t1_heatmap.png}
+  \caption{Hit rate heatmap for T1 across batch size, position, and defect type.}
+  \label{fig:t1_heatmap}
+\end{figure}
+
+The heatmap confirms that detection rates are uniformly low across
+the entire batch-size $\times$ position space, with scattered
+non-zero cells that do not form a coherent pattern.
+
+% -----------------------------------------------------------------------------
+\subsection{Control Conditions}
+\label{sec:results:controls}
+% -----------------------------------------------------------------------------
+
+\paragraph{T1\_ISO (isolation ceiling).}
+Table~\ref{tab:t1-iso} reports the ceiling performance when each
+defective requirement is presented in isolation ($N = 1$).
+
+\input{tables/tab_t1_iso.tex}
+
+Mistral~Nemo achieved 100.0\% (CI: 86.2--100.0) across all three
+defect types.  DeepSeek~V4~Flash achieved 91.7\% (CI: 74.2--97.7)
+for ambiguity and 83.3\% (CI: 64.1--93.3) for both incompleteness
+and unverifiability.  In stark contrast, Llama~3.1~8B registered
+0.0\% (CI: 0.0--13.8) across all defect types even in isolation,
+indicating a fundamental inability to perform the task.
+
+\paragraph{T1\_MARKER (nonsense token detection).}
+Table~\ref{tab:t1-marker} reports detection rates for the
+\texttt{XYZZY-MARKER-42} nonsense token.
+
+\input{tables/tab_t1_marker.tex}
+
+Mistral detected the marker at 100.0\% in 10 of 12 conditions and
+66.7\% in the remaining two.  DeepSeek ranged from 33.3\% to
+100.0\% depending on batch size and position.  Llama registered
+0.0\% across all conditions, confirming that this model fails even
+the simplest retrieval task.
+
+\paragraph{T1\_LABEL (shuffled IDs).}
+Table~\ref{tab:t1-label} reports detection rates when requirement
+labels are assigned non-monotonically (randomly shuffled IDs).
+
+\input{tables/tab_t1_label.tex}
+
+All three models achieved 0.0\% across every condition when
+requirement labels were shuffled.  This universal failure indicates
+that the models rely heavily on ordinal label structure for defect
+detection; disrupting the expected sequential numbering completely
+eliminates detection capability.
 
 % =============================================================================
 \section{Discuss\~ao}
 \label{sec:discussion}
 % =============================================================================
 
-\PENDING{Discutir os resultados.  A primeira subse\c{c}\~ao DEVE
-declarar explicitamente com qual dos 3 trabalhos (Tian et al.\ /
-LongPiBench, Wang / Multi-Needle, Li et al.\ / CONTRADOC) os
-resultados concordam.  Subse\c{c}\~oes adicionais devem abordar:
-(1) implica\c{c}\~oes pr\'aticas para analistas de requisitos que
-usam LLMs, (2) rela\c{c}\~ao entre resultados de T1 e T2,
-(3) diferen\c{c}as entre modelos, (4) papel do prompt design.}
+% -----------------------------------------------------------------------------
+\subsection{Arbitrating the Spacing Debate}
+\label{sec:discussion:spacing}
+% -----------------------------------------------------------------------------
+
+Our results show no monotonic relationship between separation
+distance and contradiction detection hit rate for any of the three
+models tested (Table~\ref{tab:t2-separation},
+Figure~\ref{fig:t2_hitrate}).  At face value, this aligns with the
+null effect reported by \citet{wang2025multineedle} in their
+multi-needle probing study.  However, the underlying mechanism is
+fundamentally different.  \citeauthor{wang2025multineedle}'s null
+effect was observed on a task where the models had sufficient
+baseline competence to detect the target items; spacing simply did
+not modulate that competence.  In our experiment, the base detection
+task itself fails catastrophically---hit rates of 0--34\% against
+false alarm rates of 82--100\%---meaning there is no reliable signal
+for spacing to modulate.
+
+The spacing effect reported by \citet{tian2025longpibench} in
+LongPiBench and the inverse effect found by \citet{li2024contradoc}
+in CONTRADOC both operated in regimes where models exhibited moderate
+to high baseline competence on the underlying task.  Our results
+suggest that spacing effects, whether positive, negative, or
+U-shaped, can only manifest when the model has sufficient capability
+to perform the detection task reliably.  When that precondition is
+unmet, the spacing question becomes moot.
+
+% -----------------------------------------------------------------------------
+\subsection{The Batch Effect}
+\label{sec:discussion:batch}
+% -----------------------------------------------------------------------------
+
+The most striking finding is the dramatic collapse in performance
+from isolation to batched evaluation.  In the T1\_ISO control,
+DeepSeek~V4~Flash achieved 83--92\% hit rates and Mistral~Nemo
+achieved 100\% across all defect types
+(Table~\ref{tab:t1-iso}).  When the same defects were embedded in
+batches of as few as 10 requirements, hit rates dropped to 0--11\%
+(Table~\ref{tab:t1-size}).  This represents a performance collapse of
+roughly 80--100 percentage points.
+
+This finding extends the observations of \citet{vancan2025aire} and
+\citet{chung2024batchprompt}, who reported that batching affects
+detection accuracy.  However, the magnitude of the effect we observe
+is considerably larger than previously reported.  In our experiment,
+even the smallest batch size ($N = 10$) was sufficient to virtually
+eliminate detection capability.  The T2 experiment, which inherently
+uses $N = 120$ (the full specification), shows similarly poor hit
+rates (0--34\%), consistent with the batch effect observed in T1.
+
+The batch effect has a clear practical implication: models that
+demonstrate competence when evaluating individual requirements cannot
+be assumed to retain that competence when processing entire
+specifications.  The transition from isolation to batched processing
+is not a gradual degradation but a near-total collapse.
+
+% -----------------------------------------------------------------------------
+\subsection{False Alarm as the Dominant Threat}
+\label{sec:discussion:falsealarm}
+% -----------------------------------------------------------------------------
+
+False alarm rates of 82.5\% (DeepSeek), 100.0\% (Llama), and
+100.0\% (Mistral) on clean batches
+(Table~\ref{tab:false-alarm-t2}) represent the most practically
+consequential finding.  These rates mean that the models report
+contradictions in virtually every batch they examine, regardless of
+whether contradictions are actually present.
+
+This renders raw hit rates misleading.  For instance,
+Mistral~Nemo's 31.2\% hit rate at $d = 119$ might appear
+encouraging in isolation, but against a 100\% false alarm rate it
+carries no discriminative value---the model claims to find
+contradictions everywhere.  A practitioner using these models for
+batch contradiction detection would face an overwhelming volume of
+false positives with no reliable way to distinguish genuine
+detections from noise.
+
+The false alarm pattern also suggests that the models adopt a
+strategy of over-reporting.  Rather than carefully analyzing
+requirement pairs for logical inconsistency, the models appear to
+flag any surface-level tension or thematic overlap as a
+contradiction.  This is consistent with models optimized to appear
+helpful by providing substantive responses rather than admitting
+uncertainty.
+
+% -----------------------------------------------------------------------------
+\subsection{Model Differences}
+\label{sec:discussion:models}
+% -----------------------------------------------------------------------------
+
+The three models exhibit a clear three-tier pattern of capability:
+
+\begin{enumerate}[nosep]
+  \item \textbf{Llama~3.1~8B} cannot perform the task at any level.
+    It achieves 0.0\% in the T1\_ISO control, 0.0\% in the
+    T1\_MARKER control, and near-0\% in all T2 conditions.  This
+    model appears unable to reliably follow the structured JSON
+    response format required by our prompts.  At 8B parameters, it
+    likely lacks the capacity for the joint reasoning required by
+    defect detection.
+
+  \item \textbf{DeepSeek~V4~Flash} demonstrates moderate capability
+    in isolation (83--92\% in T1\_ISO) but struggles in batches
+    (0--34\% in T2, 0--11\% in T1 batched).  Its MoE architecture
+    (284B total, 13B active parameters) provides sufficient capacity
+    for single-requirement analysis but does not prevent the batch
+    effect.
+
+  \item \textbf{Mistral~Nemo} exhibits the strongest isolation
+    performance (100\% across all T1\_ISO conditions) and reliable
+    marker detection, but suffers the same catastrophic batch effect
+    as DeepSeek (0--31\% in T2, 0--19\% in T1 batched).
+\end{enumerate}
+
+The gap between isolation and batch performance is particularly
+informative: larger effective model capacity (Mistral~12B vs.\
+Llama~8B) and MoE architecture (DeepSeek) help with individual
+requirement analysis but do not mitigate the batch effect.  This
+suggests the batch effect is not simply a capacity limitation but
+rather a qualitative shift in how models process multi-item inputs.
+
+% -----------------------------------------------------------------------------
+\subsection{Practical Implications}
+\label{sec:discussion:practical}
+% -----------------------------------------------------------------------------
+
+Our findings carry direct implications for practitioners using LLMs
+to analyze requirements specifications:
+
+\begin{enumerate}[nosep]
+  \item \textbf{Do not use LLMs to scan entire specifications for
+    contradictions in a single prompt.}  The combination of near-zero
+    hit rates and near-total false alarm rates makes full-spec batch
+    detection unreliable with the models tested.
+
+  \item \textbf{Per-requirement or per-pair analysis may work.}  The
+    T1\_ISO results demonstrate that at least two of the three models
+    can reliably detect intrinsic defects when requirements are
+    presented individually.  A scanning strategy that examines
+    requirement pairs rather than full specifications could
+    potentially leverage this capability.
+
+  \item \textbf{Any batch detection strategy requires calibration
+    against false alarm rates.}  Practitioners must establish the
+    false alarm baseline on clean specifications before interpreting
+    detection results.  Without this calibration, genuine detections
+    cannot be distinguished from noise.
+
+  \item \textbf{Label structure matters.}  The T1\_LABEL control
+    (0\% across all models) reveals that non-sequential requirement
+    numbering completely disrupts detection.  Practitioners should
+    ensure that requirement labels follow a predictable ordinal
+    pattern when using LLMs for quality analysis.
+\end{enumerate}
 
 % =============================================================================
 \section{Amea\c{c}as \`a Validade}
@@ -666,13 +967,57 @@ stochastic sampling.
 \label{sec:conclusion}
 % =============================================================================
 
-\PENDING{Escrever conclus\~ao.  Deve incluir: (1) reafirma\c{c}\~ao
-da pergunta de pesquisa e resposta encontrada, (2) s\'intese dos
-principais achados (T2 e T1), (3) implica\c{c}\~oes pr\'aticas,
-(4) limita\c{c}\~oes principais, (5) trabalhos futuros (incluindo
-replica\c{c}\~ao com corpus industrial, outros idiomas, modelos
-com janela de contexto mais longa, e estudo de prompt engineering
-para mitigar efeitos posicionais).}
+This paper set out to answer whether the distance between
+contradictory requirements in a specification affects an LLM's
+ability to detect the contradiction.  Based on a controlled
+experiment with three models, five separation levels, and eight
+contradiction pairs, we find that distance does \emph{not}
+significantly affect detection accuracy---but this null result arises
+because the detection task itself fails under batch processing, not
+because the models are robust to spacing.
+
+Three main findings emerge from this work:
+
+\begin{enumerate}[nosep]
+  \item \textbf{False alarm rates invalidate naive batch detection.}
+    All three models produced false alarm rates between 82.5\% and
+    100\% on clean batches, meaning they report contradictions in
+    virtually every specification they examine.  Any hit rate must be
+    interpreted against this baseline, and in practice the
+    signal-to-noise ratio is too low for reliable batch detection.
+
+  \item \textbf{Isolation capability exists but does not survive
+    batching.}  The T1\_ISO control demonstrates that DeepSeek~V4~Flash
+    (83--92\%) and Mistral~Nemo (100\%) can reliably detect intrinsic
+    defects when requirements are presented individually.  This
+    capability collapses to 0--25\% when requirements are batched,
+    even at the smallest batch size tested ($N = 10$).
+
+  \item \textbf{No spacing effect is observed.}  Contradiction
+    detection hit rates show no monotonic trend across separations
+    of 1 to 119 requirements for any model.  However, since the base
+    detection rate is itself unreliable, the spacing question cannot
+    be meaningfully resolved with these models.
+\end{enumerate}
+
+We recommend that practitioners analyze requirements in isolation or
+in small pairs rather than submitting full specifications to LLMs in
+a single prompt.  Any deployment of batch detection should be
+preceded by calibration against false alarm rates on clean
+specifications.
+
+This study is limited by its reliance on a single synthetic corpus, three
+models from the open-weight tier, and a fixed prompt design.  Future
+work should address these limitations through several avenues:
+(i)~replication with larger models (70B+ parameters and
+frontier-class proprietary models) that may exhibit different batch
+behavior; (ii)~structured output enforcement (e.g., constrained JSON
+decoding) to ensure reliable response parsing, particularly for
+smaller models; (iii)~pair-wise scanning approaches that decompose
+full-specification analysis into $O(n^2)$ pairwise comparisons,
+potentially recovering the isolation-level accuracy at the cost of
+increased API calls; and (iv)~validation on industrial requirements
+corpora from multiple domains and languages.
 
 % =============================================================================
 \section{Disponibilidade}
