@@ -545,8 +545,9 @@ proportions with small sample sizes and avoids the known shortcomings
 of the Wald interval near boundary values.
 
 For the main experiment (T2), monotonic trends between separation
-distance $d$ and hit rate may additionally be assessed through
-rank-based correlation in future analysis.
+distance $d$ and hit rate are assessed through Spearman rank
+correlation (Section~\ref{sec:results:stats}).  Inter-model agreement
+on T2 detections is quantified using Cohen's $\kappa$.
 
 % -----------------------------------------------------------------------------
 \subsection{Prompt Design}
@@ -825,6 +826,116 @@ not available (marked ``---'' in Table~\ref{tab:t2-pairwise}), so the
 100\% hit rate cannot be fully contextualized against a false alarm
 baseline for this model in the pair-wise condition.
 
+\paragraph{T1 pair-wise ($N = 1$ vs.\ $N = 10$, intrinsic defects).}
+To verify whether the batching effect extends beyond contradiction
+detection, we compared isolation ($N = 1$) and small-batch ($N = 10$)
+performance on intrinsic defects.  Table~\ref{tab:t1-pairwise}
+presents the results.
+
+\begin{table}[htbp]
+\centering
+\caption{T1 pair-wise: isolation ($N = 1$) vs.\ batch ($N = 10$)
+  hit rate for intrinsic defect detection.}
+\label{tab:t1-pairwise}
+\small
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+\textbf{Model}
+  & \textbf{ISO ($N = 1$)}
+  & \textbf{Batch ($N = 10$)}
+  & \textbf{Drop} \\
+\midrule
+Mistral Nemo
+  & 100\% (24/24)
+  & 42\% (10/24)
+  & $-58$ pp \\
+DeepSeek V4 Flash
+  & 79\% (19/24)
+  & 21\% (5/24)
+  & $-58$ pp \\
+Llama 3.1 8B
+  & 0\% (0/24)
+  & 8\% (2/24)
+  & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The batch degradation pattern holds for intrinsic defects too: both
+Mistral and DeepSeek show identical 58-percentage-point drops from
+$N = 1$ to $N = 10$.  This confirms the batching effect is not specific
+to contradiction detection.
+
+% -----------------------------------------------------------------------------
+\subsection{Statistical Analysis}
+\label{sec:results:stats}
+% -----------------------------------------------------------------------------
+
+To assess whether the absence of a spacing trend is statistically
+supported rather than merely visually apparent, we compute Spearman
+rank correlations between separation distance and hit rate for each
+model.  We also measure inter-model agreement on T2 detections using
+Cohen's $\kappa$ and report parse failure rates.
+
+\paragraph{Spearman rank correlation (T2 separation $\times$ hit rate).}
+Table~\ref{tab:spearman} reports the Spearman $\rho$ and associated
+$p$-values for the monotonic relationship between separation distance
+$d$ and hit rate.
+
+\begin{table}[htbp]
+\centering
+\caption{Spearman rank correlation between T2 separation distance
+  and hit rate per model.}
+\label{tab:spearman}
+\small
+\begin{tabular}{@{}l r r@{}}
+\toprule
+\textbf{Model} & \textbf{$\rho$} & \textbf{$p$-value} \\
+\midrule
+DeepSeek V4 Flash & $-0.462$ & $0.434$ \\
+Llama 3.1 8B      & $-0.707$ & $0.182$ \\
+Mistral Nemo      & $+0.205$ & $0.741$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+No model shows a statistically significant monotonic relationship (all
+$p > 0.05$).  Correlations point in different directions across
+models, reinforcing the absence of a consistent spacing effect.
+
+\paragraph{Cohen's $\kappa$ (inter-model agreement on T2).}
+Table~\ref{tab:kappa} reports pairwise Cohen's $\kappa$ and raw
+agreement rates for T2 contradiction detection.
+
+\begin{table}[htbp]
+\centering
+\caption{Cohen's $\kappa$ and agreement rate for inter-model T2
+  detection.}
+\label{tab:kappa}
+\small
+\begin{tabular}{@{}l r r@{}}
+\toprule
+\textbf{Model pair} & \textbf{$\kappa$} & \textbf{Agreement rate} \\
+\midrule
+DeepSeek vs.\ Llama   & $-0.024$ & 76.2\% \\
+DeepSeek vs.\ Mistral & $+0.183$ & 73.8\% \\
+Llama vs.\ Mistral    & $-0.024$ & 81.2\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Near-zero and negative $\kappa$ values indicate no meaningful
+inter-model agreement on which contradictions are detected.  The
+relatively high raw agreement rates (73--81\%) are driven by shared
+misses rather than shared detections: all three models fail on most
+items, so they ``agree'' by jointly missing the same contradictions.
+
+\paragraph{Parse failure rates.}
+DeepSeek~V4~Flash exhibits 60--75\% parse failure rates across task
+types (responses not in valid JSON), while Llama and Mistral have
+near-zero failures.  This affects DeepSeek's effective hit rates---many
+responses may contain correct detections buried in unparseable text.
+
 % =============================================================================
 \section{Discuss\~ao}
 \label{sec:discussion}
@@ -881,6 +992,11 @@ eliminate detection capability.  The T2 experiment, which inherently
 uses $N = 120$ (the full specification), shows similarly poor hit
 rates (0--34\%), consistent with the batch effect observed in T1.
 
+The T1 pair-wise experiment confirms this pattern extends beyond
+contradiction detection: intrinsic defect identification drops by an
+identical 58 percentage points from $N = 1$ to $N = 10$ for both
+DeepSeek and Mistral (Table~\ref{tab:t1-pairwise}).
+
 The batch effect has a clear practical implication: models that
 demonstrate competence when evaluating individual requirements cannot
 be assumed to retain that competence when processing entire
@@ -915,6 +1031,14 @@ flag any surface-level tension or thematic overlap as a
 contradiction.  This is consistent with models optimized to appear
 helpful by providing substantive responses rather than admitting
 uncertainty.
+
+Qualitative analysis reveals that models rarely agree on the same
+spurious contradictions---only 2.2\% of cross-model false alarm
+comparisons flagged the same requirement pair.  Each model exhibits
+distinct false alarm patterns: Mistral fixates on notification system
+pairs, while Llama targets appointment scheduling requirements.  The
+most frequently flagged requirement is REQ-AS-003 (booking window
+constraint), appearing in 18 false alarm instances across models.
 
 % -----------------------------------------------------------------------------
 \subsection{Model Differences}
