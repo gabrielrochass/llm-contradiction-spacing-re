@@ -1,0 +1,4 @@
+model_pair,kappa,agreement_rate
+deepseek/deepseek-v4-flash-0731 vs meta-llama/llama-3.1-8b-instruct,-0.0243,76.2
+deepseek/deepseek-v4-flash-0731 vs mistralai/mistral-nemo,0.1829,73.8
+meta-llama/llama-3.1-8b-instruct vs mistralai/mistral-nemo,-0.0239,81.2

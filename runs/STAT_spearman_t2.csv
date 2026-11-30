@@ -1,0 +1,4 @@
+model,rho,p_value
+deepseek/deepseek-v4-flash-0731,-0.4617,0.4338
+meta-llama/llama-3.1-8b-instruct,-0.7071,0.1817
+mistralai/mistral-nemo,0.2052,0.7406
