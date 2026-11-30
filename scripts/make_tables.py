@@ -33,6 +33,9 @@ MODEL_NAME_MAP: dict[str, str] = {
     "mistralai/mistral-nemo": "Mistral Nemo",
     "meta-llama/llama-3.1-8b-instruct": "Llama 3.1 8B",
     "deepseek/deepseek-v4-flash-0731": "DeepSeek V4 Flash",
+    "google/gemini-2.5-flash": "Gemini 2.5 Flash",
+    "cohere/command-r-08-2024": "Cohere Command R",
+    "openai/gpt-5.4-nano": "GPT-5.4 Nano",
 }
 
 

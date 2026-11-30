@@ -1,4 +1,7 @@
 model,rho,p_value
+cohere/command-r-08-2024,0.0513,0.9347
 deepseek/deepseek-v4-flash-0731,-0.4617,0.4338
+google/gemini-2.5-flash,-0.6669,0.2189
 meta-llama/llama-3.1-8b-instruct,-0.7071,0.1817
 mistralai/mistral-nemo,0.2052,0.7406
+openai/gpt-5.4-nano,0.7071,0.1817

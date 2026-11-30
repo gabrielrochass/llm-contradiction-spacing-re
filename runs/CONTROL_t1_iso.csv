@@ -1,4 +1,4 @@
-defect_type,deepseek/deepseek-v4-flash-0731,meta-llama/llama-3.1-8b-instruct,mistralai/mistral-nemo
-ambiguity,91.7 (74.2-97.7),0.0 (0.0-13.8),100.0 (86.2-100.0)
-incompleteness,83.3 (64.1-93.3),0.0 (0.0-13.8),100.0 (86.2-100.0)
-unverifiable,83.3 (64.1-93.3),0.0 (0.0-13.8),100.0 (86.2-100.0)
+defect_type,cohere/command-r-08-2024,deepseek/deepseek-v4-flash-0731,google/gemini-2.5-flash,meta-llama/llama-3.1-8b-instruct,mistralai/mistral-nemo,openai/gpt-5.4-nano
+ambiguity,0.0 (0.0-0.0),91.7 (74.2-97.7),100.0 (86.2-100.0),0.0 (0.0-13.8),100.0 (86.2-100.0),0.0 (0.0-0.0)
+incompleteness,0.0 (0.0-0.0),83.3 (64.1-93.3),83.3 (64.1-93.3),0.0 (0.0-13.8),100.0 (86.2-100.0),0.0 (0.0-0.0)
+unverifiable,0.0 (0.0-0.0),83.3 (64.1-93.3),83.3 (64.1-93.3),0.0 (0.0-13.8),100.0 (86.2-100.0),0.0 (0.0-0.0)

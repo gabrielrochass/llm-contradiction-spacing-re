@@ -1,0 +1,16 @@
+model_pair,kappa,agreement_rate
+cohere/command-r-08-2024 vs deepseek/deepseek-v4-flash-0731,-0.0483,68.1
+cohere/command-r-08-2024 vs google/gemini-2.5-flash,-0.0905,36.2
+cohere/command-r-08-2024 vs meta-llama/llama-3.1-8b-instruct,0.1402,86.9
+cohere/command-r-08-2024 vs mistralai/mistral-nemo,0.0920,75.6
+cohere/command-r-08-2024 vs openai/gpt-5.4-nano,0.1425,85.0
+deepseek/deepseek-v4-flash-0731 vs google/gemini-2.5-flash,0.0381,45.6
+deepseek/deepseek-v4-flash-0731 vs meta-llama/llama-3.1-8b-instruct,-0.0243,76.2
+deepseek/deepseek-v4-flash-0731 vs mistralai/mistral-nemo,0.1829,73.8
+deepseek/deepseek-v4-flash-0731 vs openai/gpt-5.4-nano,-0.0289,74.4
+google/gemini-2.5-flash vs meta-llama/llama-3.1-8b-instruct,0.0155,39.4
+google/gemini-2.5-flash vs mistralai/mistral-nemo,-0.0070,41.9
+google/gemini-2.5-flash vs openai/gpt-5.4-nano,0.0137,40.0
+meta-llama/llama-3.1-8b-instruct vs mistralai/mistral-nemo,-0.0239,81.2
+meta-llama/llama-3.1-8b-instruct vs openai/gpt-5.4-nano,-0.0198,94.4
+mistralai/mistral-nemo vs openai/gpt-5.4-nano,0.0476,80.6

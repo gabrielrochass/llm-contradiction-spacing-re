@@ -2,13 +2,13 @@
   \centering
   \caption{T1 intrinsic defect detection hit rate by defect type (95\% Wilson CI).}
   \label{tab:t1-defect}
-  \begin{tabular}{lrrr}
+  \begin{tabular}{lrrrrrr}
     \toprule
-    defect\_type & DeepSeek V4 Flash & Llama 3.1 8B & Mistral Nemo \\
+    defect\_type & Cohere Command R & DeepSeek V4 Flash & Gemini 2.5 Flash & Llama 3.1 8B & Mistral Nemo & GPT-5.4 Nano \\
     \midrule
-    ambiguity & 25.0 (13.8--41.1) & 0.0 (0.0--9.6) & 19.4 (9.8--35.0) \\
-    incompleteness & 0.0 (0.0--9.6) & 2.8 (0.5--14.2) & 2.8 (0.5--14.2) \\
-    unverifiable & 0.0 (0.0--9.6) & 0.0 (0.0--9.6) & 0.0 (0.0--9.6) \\
+    ambiguity & 0.0 (0.0--0.0) & 25.0 (13.8--41.1) & 41.7 (27.1--57.8) & 0.0 (0.0--9.6) & 19.4 (9.8--35.0) & 0.0 (0.0--0.0) \\
+    incompleteness & 0.0 (0.0--0.0) & 0.0 (0.0--9.6) & 16.7 (7.9--31.9) & 2.8 (0.5--14.2) & 2.8 (0.5--14.2) & 0.0 (0.0--0.0) \\
+    unverifiable & 0.0 (0.0--0.0) & 0.0 (0.0--9.6) & 0.0 (0.0--9.6) & 0.0 (0.0--9.6) & 0.0 (0.0--9.6) & 0.0 (0.0--0.0) \\
     \bottomrule
   \end{tabular}
 \end{table}

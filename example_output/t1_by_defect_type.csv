@@ -1,4 +1,4 @@
-defect_type,sim-baseline
-ambiguity,72.2 (56.0-84.2)
-incompleteness,63.9 (47.6-77.5)
-unverifiable,83.3 (68.1-92.1)
+defect_type,cohere/command-r-08-2024,deepseek/deepseek-v4-flash-0731,google/gemini-2.5-flash,meta-llama/llama-3.1-8b-instruct,mistralai/mistral-nemo,openai/gpt-5.4-nano
+ambiguity,0.0 (0.0-0.0),25.0 (13.8-41.1),41.7 (27.1-57.8),0.0 (0.0-9.6),19.4 (9.8-35.0),0.0 (0.0-0.0)
+incompleteness,0.0 (0.0-0.0),0.0 (0.0-9.6),16.7 (7.9-31.9),2.8 (0.5-14.2),2.8 (0.5-14.2),0.0 (0.0-0.0)
+unverifiable,0.0 (0.0-0.0),0.0 (0.0-9.6),0.0 (0.0-9.6),0.0 (0.0-9.6),0.0 (0.0-9.6),0.0 (0.0-0.0)

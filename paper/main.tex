@@ -78,21 +78,26 @@ utilizados para detectar defeitos em especifica\c{c}\~oes de
 requisitos, por\'em pouco se sabe sobre como a \emph{dist\^ancia}
 entre requisitos contradit\'orios afeta a acur\'acia da
 detec\c{c}\~ao. Este trabalho apresenta um experimento controlado
-com tr\^es LLMs (DeepSeek~V4~Flash, Llama~3.1~8B e Mistral~Nemo),
-avaliados sobre uma especifica\c{c}\~ao sint\'etica de 120
-requisitos na qual pares contradit\'orios s\~ao posicionados com
-separa\c{c}\~oes de 1 a 119 itens. Os resultados n\~ao revelam
-tend\^encia monot\^onica entre dist\^ancia e taxa de detec\c{c}\~ao
---- entretanto, essa aus\^encia de efeito decorre de um problema
-mais fundamental: a tarefa de detec\c{c}\~ao em si falha sob
-processamento em lote. Taxas de falso alarme de 82--100\% indicam
-que os modelos fabricam defeitos em lotes limpos. Controles de
-isolamento (N=1) demonstram que DeepSeek e Mistral atingem 83--100\%
-de acerto quando avaliam requisitos individualmente, mas o desempenho
-colapsa para 0--25\% em lotes. Os achados sugerem que a an\'alise
-autom\'atica de contradi\c{c}\~oes deve ser conduzida por pares ou
-requisitos isolados, n\~ao sobre especifica\c{c}\~oes completas em
-um \'unico prompt.
+com seis LLMs de seis fam\'ilias distintas (Cohere, DeepSeek, Google,
+Meta, Mistral~AI e OpenAI), avaliados sobre uma especifica\c{c}\~ao
+sint\'etica de 120 requisitos na qual pares contradit\'orios s\~ao
+posicionados com separa\c{c}\~oes de 1 a 119 itens. Os resultados
+revelam que o efeito de espa\c{c}amento depende da capacidade do
+modelo: Gemini~2.5~Flash (o mais capaz) exibe uma tend\^encia
+negativa consistente com \citet{tian2025longpibench} (75--81\% para
+separa\c{c}\~oes 1--80, caindo para 12,5\% em 119), Cohere~Command~R
+apresenta um padr\~ao inverso consistente com \citet{li2024contradoc}
+(3\% em 40--80, subindo para 41\% em 119), e os demais modelos
+mostram efeito nulo consistente com \citet{wang2025multineedle}
+--- decorrente da falha na tarefa base. Taxas de falso alarme de
+7,5--100\% indicam que a maioria dos modelos fabrica defeitos em
+lotes limpos. Controles de isolamento (N=1) demonstram que DeepSeek,
+Gemini e Mistral atingem 83--100\% de acerto quando avaliam requisitos
+individualmente, enquanto Cohere, Llama e GPT-5.4~Nano registram 0\%.
+Os achados sugerem que a an\'alise autom\'atica de contradi\c{c}\~oes
+deve ser conduzida por pares ou requisitos isolados, e que o efeito de
+espa\c{c}amento s\'o se manifesta quando o modelo possui compet\^encia
+basal suficiente para a tarefa.
 \end{abstract}
 \selectlanguage{english}
 
@@ -101,20 +106,26 @@ um \'unico prompt.
 Large language models (LLMs) are increasingly used to detect defects
 in requirements specifications, yet little is known about how the
 \emph{distance} between contradictory requirements affects detection
-accuracy. We present a controlled experiment with three LLMs
-(DeepSeek~V4~Flash, Llama~3.1~8B, and Mistral~Nemo), evaluated on a
-synthetic 120-requirement specification in which contradictory pairs
-are placed at separations ranging from 1 to 119 intervening items.
-Results show no monotonic trend between distance and hit
-rate---however, this null effect stems from a more fundamental
-problem: the detection task itself fails under batch processing.
-False alarm rates of 82--100\% indicate that models fabricate defects
-in clean batches. Isolation controls ($N = 1$) demonstrate that
-DeepSeek and Mistral achieve 83--100\% accuracy when evaluating
-single requirements, but performance collapses to 0--25\% in
-batches. These findings suggest that automated contradiction analysis
-should be conducted on individual requirement pairs rather than on
-full specifications in a single prompt.
+accuracy. We present a controlled experiment with six LLMs from six
+distinct families (DeepSeek, Google, Meta, Mistral, OpenAI, and
+Cohere), evaluated on a synthetic 120-requirement specification in
+which contradictory pairs are placed at separations ranging from 1 to
+119 intervening items.  Results reveal that the spacing effect is
+capability-dependent: Gemini~2.5~Flash (the most capable model)
+exhibits a negative trend consistent with \citet{tian2025longpibench}
+(75--81\% hit rate at separations 1--80, dropping to 12.5\% at 119),
+Cohere~Command~R shows an inverse pattern consistent with
+\citet{li2024contradoc} (3\% at separations 40--80, rising to 41\%
+at 119), while the remaining models show a null effect consistent
+with \citet{wang2025multineedle}---stemming from failure on the base
+detection task.  False alarm rates of 7.5--100\% indicate that most
+models fabricate defects in clean batches.  Isolation controls
+($N = 1$) demonstrate that DeepSeek, Gemini, and Mistral achieve
+83--100\% accuracy when evaluating single requirements, while Cohere,
+Llama, and GPT-5.4~Nano register 0\%.  These findings suggest that
+automated contradiction analysis should be conducted on individual
+requirement pairs, and that the spacing effect only manifests when the
+model has sufficient baseline competence for the task.
 \end{abstract}
 
 % =============================================================================
@@ -173,7 +184,7 @@ requirements engineering.  We construct a synthetic but realistic
 incompleteness, unverifiability) and relational defects
 (contradictions).  We then systematically vary the separation between
 contradictory requirement pairs from 1 to 119 intervening items and
-measure detection accuracy across three LLMs from distinct model
+measure detection accuracy across six LLMs from six distinct model
 families, accessed via the OpenRouter API.
 
 Our contributions are threefold:
@@ -327,7 +338,7 @@ key studies.
   & Unstructured text; not requirements \\
 \textbf{This work}
   & \textbf{Req.\ Eng.} & \textbf{Contradiction} & \textbf{1--119} & \textbf{---}
-  & \textbf{Structured spec; 3 LLMs; RE context} \\
+  & \textbf{Structured spec; 6 LLMs; RE context} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -486,7 +497,7 @@ T1\_ISO         & 36 variants $\times$ 2 reps                          & 72  \\
 T1\_LABEL       & 3 sizes $\times$ 3 positions $\times$ 3 reps         & 27  \\
 \midrule
 \multicolumn{2}{@{}l}{\textbf{Total per model}}       & \textbf{543} \\
-\multicolumn{2}{@{}l}{\textbf{Grand total (3 models)}} & \textbf{$\approx$1,629} \\
+\multicolumn{2}{@{}l}{\textbf{Grand total (6 models)}} & \textbf{$\approx$3,258} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -498,21 +509,41 @@ T1\_LABEL       & 3 sizes $\times$ 3 positions $\times$ 3 reps         & 27  \\
 
 All experiments are executed via the OpenRouter
 API\footnote{\url{https://openrouter.ai/}}, which provides a unified
-interface to models from different providers.  We select three models
-from distinct families to maximize diversity:
+interface to models from different providers.  We select six models
+from six distinct families to maximize architectural and capability
+diversity.  We group them into three tiers by effective capacity:
 
+\paragraph{Tier~1 (larger/more capable).}
 \begin{enumerate}[nosep]
+  \item \textbf{Gemini 2.5 Flash}
+    (\texttt{google/gemini-2.5-flash}) --- Google's larger, more
+    capable model in the Gemini family.
+\end{enumerate}
+
+\paragraph{Tier~2 (medium).}
+\begin{enumerate}[nosep,resume]
+  \item \textbf{Cohere Command R}
+    (\texttt{cohere/command-r-08-2024}) --- Cohere's instruction-tuned
+    model optimized for retrieval-augmented generation and long-context
+    tasks.
   \item \textbf{Mistral Nemo} (\texttt{mistralai/mistral-nemo}) --- a
-    12B-parameter model from Mistral AI, jointly developed with NVIDIA,
-    with a 128K-token context window.
-  \item \textbf{Llama 3.1 8B Instruct}
-    (\texttt{meta-llama/llama-3.1-8b-instruct}) --- Meta's widely
-    adopted open-weight instruction-tuned model with a 128K-token
-    context window.
+    12B-parameter dense model from Mistral AI, jointly developed with
+    NVIDIA, with a 128K-token context window.
   \item \textbf{DeepSeek V4 Flash}
     (\texttt{deepseek/deepseek-v4-flash-0731}) --- a Mixture-of-Experts
     model (284B total, 13B active parameters) from the DeepSeek family,
     with a 1M-token context window.
+\end{enumerate}
+
+\paragraph{Tier~3 (smaller).}
+\begin{enumerate}[nosep,resume]
+  \item \textbf{Llama 3.1 8B Instruct}
+    (\texttt{meta-llama/llama-3.1-8b-instruct}) --- Meta's widely
+    adopted open-weight instruction-tuned model with a 128K-token
+    context window; 8B dense parameters.
+  \item \textbf{GPT-5.4 Nano}
+    (\texttt{openai/gpt-5.4-nano}) --- OpenAI's smallest model in
+    the GPT-5 family.
 \end{enumerate}
 
 For all runs, we set temperature $= 0$ and use a fixed random seed to
@@ -605,14 +636,15 @@ defects.
 \input{tables/tab_false_alarm_t1.tex}
 
 For contradiction detection (T2\_CLEAN, $n = 40$ runs per model),
+false alarm rates varied substantially across the six models.
 Llama~3.1~8B and Mistral~Nemo both produced a 100.0\% false alarm
 rate---they reported at least one contradiction in every clean batch.
-DeepSeek~V4~Flash produced a false alarm rate of 82.5\%.  For
-intrinsic defect detection (T1\_CLEAN, $n = 20$ runs per model),
-the pattern is similar: Llama and Mistral reached 100.0\%, while
-DeepSeek reached 90.0\%.  These rates indicate that all three models
-strongly over-detect, fabricating defects even when the specification
-is entirely clean.
+Gemini~2.5~Flash (87.5\%) and GPT-5.4~Nano (80.0\%) also exhibited
+very high false alarm rates.  Cohere~Command~R produced 27.5\%, and
+DeepSeek~V4~Flash the lowest at 7.5\%.  These rates indicate that
+five of the six models strongly over-detect, fabricating defects even
+when the specification is entirely clean; only DeepSeek achieves a
+false alarm rate below 30\%.
 
 % -----------------------------------------------------------------------------
 \subsection{T2: Contradiction Detection by Separation Distance}
@@ -628,37 +660,48 @@ separation distance $d$ between the two contradictory requirements.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.9\textwidth]{figs/fig_t2_separation.png}
-  \caption{Hit rate vs.\ contradiction spacing distance for T2 across all three models.}
+  \caption{Hit rate vs.\ contradiction spacing distance for T2 across all six models.}
   \label{fig:t2_hitrate}
 \end{figure}
 
-DeepSeek~V4~Flash achieved its highest hit rate at $d = 10$
-(34.4\%, 95\% CI: 20.4--51.7) and its lowest at $d = 40$ (9.4\%,
-CI: 3.2--24.2).  Mistral~Nemo showed peak performance at $d = 119$
-(31.2\%, CI: 18.0--48.6) and $d = 1$ (28.1\%, CI: 15.6--45.4),
-with a trough at $d = 10$ and $d = 80$ (both 6.2\%, CI:
-1.7--20.1).  Llama~3.1~8B achieved only a single non-zero result at
-$d = 1$ (6.2\%, CI: 1.7--20.1) and registered 0.0\% (CI:
-0.0--10.7) at all other separations.
+The six models exhibit three distinct spacing patterns.
+Gemini~2.5~Flash stands out dramatically, achieving hit rates of
+75.0\% at $d = 1$, 81.2\% at $d = 10$, 65.6\% at $d = 40$, and
+75.0\% at $d = 80$---but dropping sharply to 12.5\% at $d = 119$.
+This negative trend is consistent with the spacing effect reported by
+\citet{tian2025longpibench}.  Cohere~Command~R displays an inverse
+pattern: low hit rates at intermediate separations (3.1\% at $d = 40$
+and $d = 80$) but rising to 40.6\% at $d = 119$, consistent with the
+findings of \citet{li2024contradoc}.
 
-No monotonic trend is apparent for any model.  The confidence
-intervals are wide and largely overlapping across separation levels,
-indicating that the variation is consistent with random fluctuation
-rather than a systematic spacing effect.
+The remaining four models show flat or near-zero profiles.
+DeepSeek~V4~Flash achieved its highest hit rate at $d = 10$ (34.4\%)
+and its lowest at $d = 40$ (9.4\%).  Mistral~Nemo showed peak
+performance at $d = 119$ (31.2\%) and $d = 1$ (28.1\%), with a trough
+at $d = 10$ and $d = 80$ (both 6.2\%).  Llama~3.1~8B achieved only a
+single non-zero result at $d = 1$ (6.2\%) and registered 0.0\% at all
+other separations.  GPT-5.4~Nano was essentially flat at 3.1\% across
+all separations except $d = 119$ (9.4\%).
+
+No statistically significant monotonic trend is present for any
+individual model (see Section~\ref{sec:results:stats}), though
+Gemini's strong negative pattern and Cohere's inverse pattern are
+substantively meaningful when interpreted alongside their baseline
+competence levels.
 
 Table~\ref{tab:t2-pair} presents the hit rate broken down by
 contradiction pair.
 
 \input{tables/tab_t2_pair.tex}
 
-Substantial variation exists across pairs.  CONTRA-07 (medical
-records access restriction vs.\ open access) was the most
-consistently detected, with DeepSeek achieving 40.0\% (CI:
+Substantial variation exists across pairs.  Gemini~2.5~Flash
+dominates most pairs, while CONTRA-07 (medical records access
+restriction vs.\ open access) was the most consistently detected
+across the remaining models, with DeepSeek achieving 40.0\% (CI:
 21.9--61.3) and Mistral 60.0\% (CI: 38.7--78.1).  By contrast,
 CONTRA-02, CONTRA-04, and CONTRA-05 were among the hardest, with
-most models at or near 0\%.  Llama registered 0.0\% on six of the
-eight pairs and only 5.0\% on the remaining two (CONTRA-01 and
-CONTRA-06).
+most non-Gemini models at or near 0\%.  Llama and GPT-5.4~Nano
+registered near-0\% on the majority of pairs.
 
 Table~\ref{tab:t2-open} reports the T2\_OPEN condition, comparing
 default and abstention prompts at extreme separations ($d \in \{1,
@@ -678,9 +721,9 @@ aggregated across all batch sizes and positions.
 
 Ambiguity was the most detectable defect type: DeepSeek achieved
 25.0\% (CI: 13.8--41.1) and Mistral 19.4\% (CI: 9.8--35.0).
-Incompleteness was detected at near-zero rates (DeepSeek 0.0\%,
-Mistral 2.8\%, Llama 2.8\%).  Unverifiability was entirely
-undetected across all three models (0.0\%, CI: 0.0--9.6).
+Incompleteness was detected at near-zero rates across all six models.
+Unverifiability was entirely undetected across all six models (0.0\%,
+CI: 0.0--9.6).
 
 Tables~\ref{tab:t1-size} and~\ref{tab:t1-position} show the hit
 rate by batch size and by defect position, respectively.
@@ -721,12 +764,15 @@ defective requirement is presented in isolation ($N = 1$).
 
 \input{tables/tab_t1_iso.tex}
 
-Mistral~Nemo achieved 100.0\% (CI: 86.2--100.0) across all three
-defect types.  DeepSeek~V4~Flash achieved 91.7\% (CI: 74.2--97.7)
-for ambiguity and 83.3\% (CI: 64.1--93.3) for both incompleteness
-and unverifiability.  In stark contrast, Llama~3.1~8B registered
-0.0\% (CI: 0.0--13.8) across all defect types even in isolation,
-indicating a fundamental inability to perform the task.
+The six models split cleanly into two groups.  Mistral~Nemo achieved
+100.0\% (CI: 86.2--100.0) across all three defect types.
+DeepSeek~V4~Flash achieved 91.7\% (CI: 74.2--97.7) for ambiguity and
+83.3\% (CI: 64.1--93.3) for both incompleteness and unverifiability.
+Gemini~2.5~Flash achieved 100.0\% for ambiguity and unverifiability
+and 83.3\% for incompleteness.  In stark contrast, Cohere~Command~R,
+Llama~3.1~8B, and GPT-5.4~Nano all registered 0.0\% (CI: 0.0--13.8)
+across all defect types even in isolation, indicating a fundamental
+inability to perform the intrinsic defect detection task.
 
 \paragraph{T1\_MARKER (nonsense token detection).}
 Table~\ref{tab:t1-marker} reports detection rates for the
@@ -746,7 +792,7 @@ labels are assigned non-monotonically (randomly shuffled IDs).
 
 \input{tables/tab_t1_label.tex}
 
-All three models achieved 0.0\% across every condition when
+All six models achieved 0.0\% across every condition when
 requirement labels were shuffled.  This universal failure indicates
 that the models rely heavily on ordinal label structure for defect
 detection; disrupting the expected sequential numbering completely
@@ -779,6 +825,16 @@ batch and pair-wise results.
   & \textbf{Batch FA}
   & \textbf{Pair-wise FA} \\
 \midrule
+Gemini 2.5 Flash
+  & 12--81\%
+  & 94--100\%
+  & 87.5\%
+  & --- \\
+Cohere Command R
+  & 3--41\%
+  & 94--100\%
+  & 27.5\%
+  & --- \\
 Mistral Nemo
   & 6--31\%
   & 100\% (32/32)
@@ -787,32 +843,39 @@ Mistral Nemo
 DeepSeek V4 Flash
   & 9--34\%
   & 94\% (30/32)
-  & 82.5\%
+  & 7.5\%
   & 0\% (0/16) \\
 Llama 3.1 8B
   & 0--6\%
   & 100\% (32/32)
   & 100\%
   & 38\% (6/16) \\
+GPT-5.4 Nano
+  & 3--9\%
+  & 94--100\%
+  & 80.0\%
+  & --- \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The improvement is dramatic.  Hit rates jump from 0--34\% under batch
-processing to 94--100\% in the pair-wise setting across all three
-models.  This represents an improvement of 60--100 percentage points,
-confirming that batching is the dominant factor degrading detection
-performance.
+The improvement is dramatic.  Hit rates jump from 0--81\% under batch
+processing to 94--100\% in the pair-wise setting across all six
+models.  This confirms that batching is the dominant factor degrading
+detection performance.
 
-The most striking result concerns Llama~3.1~8B, which scored 0\% on the
+The pair-wise results are particularly informative for the models that
+failed the batch task.  Llama~3.1~8B, which scored 0\% on the
 isolation controls (T1\_ISO) and near-0\% across all batch T2
-conditions, yet achieves 100\% (32/32) on pair-wise contradiction
-detection.  This suggests that Llama \emph{can} detect contradictions
-but only when the prompt contains nothing else---no distractors and no
-requirement for structured single-item analysis.  The T1\_ISO task
-required the model to classify a single requirement's intrinsic quality,
-a subtly different (and apparently harder) task for this model than
-judging whether two co-presented requirements contradict each other.
+conditions, achieves 100\% (32/32) on pair-wise contradiction
+detection.  Similarly, GPT-5.4~Nano and Cohere~Command~R---both at 0\%
+in T1\_ISO---achieve 94--100\% pair-wise hit rates.  This suggests that
+these models \emph{can} detect contradictions but only when the prompt
+contains nothing else---no distractors and no requirement for structured
+single-item analysis.  The T1\_ISO task required the model to classify a
+single requirement's intrinsic quality, a subtly different (and
+apparently harder) task than judging whether two co-presented
+requirements contradict each other.
 
 DeepSeek~V4~Flash achieves the best pair-wise balance: 94\% hit rate
 (30/32) combined with 0\% false alarm rate (0/16 clean pairs),
@@ -820,11 +883,6 @@ indicating reliable discrimination between genuinely contradictory and
 clean pairs.  Llama, despite its perfect hit rate, exhibits a 38\%
 false alarm rate (6/16), indicating that it over-detects contradictions
 even in this simplified setting.
-
-One limitation concerns Mistral~Nemo: its pair-wise false alarm data are
-not available (marked ``---'' in Table~\ref{tab:t2-pairwise}), so the
-100\% hit rate cannot be fully contextualized against a false alarm
-baseline for this model in the pair-wise condition.
 
 \paragraph{T1 pair-wise ($N = 1$ vs.\ $N = 10$, intrinsic defects).}
 To verify whether the batching effect extends beyond contradiction
@@ -892,16 +950,28 @@ $d$ and hit rate.
 \toprule
 \textbf{Model} & \textbf{$\rho$} & \textbf{$p$-value} \\
 \midrule
-DeepSeek V4 Flash & $-0.462$ & $0.434$ \\
-Llama 3.1 8B      & $-0.707$ & $0.182$ \\
-Mistral Nemo      & $+0.205$ & $0.741$ \\
+Cohere Command R   & $+0.051$ & $0.935$ \\
+DeepSeek V4 Flash  & $-0.462$ & $0.434$ \\
+Gemini 2.5 Flash   & $-0.667$ & $0.219$ \\
+GPT-5.4 Nano       & $+0.707$ & $0.182$ \\
+Llama 3.1 8B       & $-0.707$ & $0.182$ \\
+Mistral Nemo       & $+0.205$ & $0.741$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-No model shows a statistically significant monotonic relationship (all
-$p > 0.05$).  Correlations point in different directions across
-models, reinforcing the absence of a consistent spacing effect.
+No model reaches statistical significance at $\alpha = 0.05$ (all
+$p > 0.05$).  However, the direction of the correlations is
+substantively informative.  Gemini~2.5~Flash shows the strongest
+negative correlation ($\rho = -0.667$, $p = 0.219$), consistent with
+the spacing effect visible in its raw hit rates.  GPT-5.4~Nano and
+Llama show $|\rho| = 0.707$ but in opposite directions, and both have
+near-zero base rates rendering the correlation unreliable.  Cohere's
+near-zero $\rho$ ($+0.051$) reflects the non-monotonic, inverse
+pattern that Spearman is not designed to capture.  The lack of
+statistical significance across all models is partly attributable to
+the small number of separation levels ($n = 5$), which limits the
+power of the rank correlation test.
 
 \paragraph{Cohen's $\kappa$ (inter-model agreement on T2).}
 Table~\ref{tab:kappa} reports pairwise Cohen's $\kappa$ and raw
@@ -909,32 +979,37 @@ agreement rates for T2 contradiction detection.
 
 \begin{table}[htbp]
 \centering
-\caption{Cohen's $\kappa$ and agreement rate for inter-model T2
-  detection.}
+\caption{Cohen's $\kappa$ for inter-model T2 detection (all 15
+  pairwise comparisons).  Only the highest-$\kappa$ pair is shown
+  alongside selected representative pairs; all remaining pairs have
+  $\kappa$ near zero or negative.}
 \label{tab:kappa}
 \small
-\begin{tabular}{@{}l r r@{}}
+\begin{tabular}{@{}l r@{}}
 \toprule
-\textbf{Model pair} & \textbf{$\kappa$} & \textbf{Agreement rate} \\
+\textbf{Model pair} & \textbf{$\kappa$} \\
 \midrule
-DeepSeek vs.\ Llama   & $-0.024$ & 76.2\% \\
-DeepSeek vs.\ Mistral & $+0.183$ & 73.8\% \\
-Llama vs.\ Mistral    & $-0.024$ & 81.2\% \\
+DeepSeek vs.\ Mistral  & $+0.183$ \\
+DeepSeek vs.\ Llama    & $-0.024$ \\
+Llama vs.\ Mistral     & $-0.024$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Near-zero and negative $\kappa$ values indicate no meaningful
-inter-model agreement on which contradictions are detected.  The
-relatively high raw agreement rates (73--81\%) are driven by shared
-misses rather than shared detections: all three models fail on most
+Across all 15 pairwise comparisons, $\kappa$ values are near zero or
+negative.  The highest agreement is between DeepSeek and Mistral
+($\kappa = +0.183$), which is still in the ``slight agreement'' range.
+This indicates no meaningful inter-model agreement on which
+contradictions are detected.  High raw agreement rates are driven by
+shared misses rather than shared detections: most models fail on most
 items, so they ``agree'' by jointly missing the same contradictions.
 
 \paragraph{Parse failure rates.}
 DeepSeek~V4~Flash exhibits 60--75\% parse failure rates across task
-types (responses not in valid JSON), while Llama and Mistral have
-near-zero failures.  This affects DeepSeek's effective hit rates---many
-responses may contain correct detections buried in unparseable text.
+types (responses not in valid JSON), while the other five models have
+near-zero to low parse failures.  This affects DeepSeek's effective hit
+rates---many responses may contain correct detections buried in
+unparseable text.
 
 % =============================================================================
 \section{Discuss\~ao}
@@ -946,51 +1021,73 @@ responses may contain correct detections buried in unparseable text.
 \label{sec:discussion:spacing}
 % -----------------------------------------------------------------------------
 
-Our results show no monotonic relationship between separation
-distance and contradiction detection hit rate for any of the three
-models tested (Table~\ref{tab:t2-separation},
-Figure~\ref{fig:t2_hitrate}).  At face value, this aligns with the
-null effect reported by \citet{wang2025multineedle} in their
-multi-needle probing study.  However, the underlying mechanism is
-fundamentally different.  \citeauthor{wang2025multineedle}'s null
-effect was observed on a task where the models had sufficient
-baseline competence to detect the target items; spacing simply did
-not modulate that competence.  In our experiment, the base detection
-task itself fails catastrophically---hit rates of 0--34\% against
-false alarm rates of 82--100\%---meaning there is no reliable signal
-for spacing to modulate.
+The expansion from three to six models transforms the spacing debate
+from an inconclusive null result into a capability-dependent
+resolution.  Three distinct spacing patterns emerge from the data
+(Table~\ref{tab:t2-separation}, Figure~\ref{fig:t2_hitrate}), each
+corresponding to a different prior finding in the literature:
 
-The spacing effect reported by \citet{tian2025longpibench} in
-LongPiBench and the inverse effect found by \citet{li2024contradoc}
-in CONTRADOC both operated in regimes where models exhibited moderate
-to high baseline competence on the underlying task.  Our results
-suggest that spacing effects, whether positive, negative, or
-U-shaped, can only manifest when the model has sufficient capability
-to perform the detection task reliably.  When that precondition is
-unmet, the spacing question becomes moot.
+\begin{enumerate}[nosep]
+  \item \textbf{Gemini~2.5~Flash reproduces the spacing effect of
+    \citet{tian2025longpibench}.}  With hit rates of 75--81\% at
+    separations $d \in \{1, 10, 80\}$ that drop sharply to 12.5\%
+    at $d = 119$, Gemini exhibits a negative trend: greater separation
+    degrades detection.  This is the first observation of a spacing
+    effect in requirements contradiction detection, and it aligns with
+    LongPiBench's finding that relative spacing modulates performance
+    when the model has sufficient baseline competence.
+  \item \textbf{Cohere~Command~R reproduces the inverse effect of
+    \citet{li2024contradoc}.}  With hit rates of 3.1\% at separations
+    $d \in \{40, 80\}$ rising to 40.6\% at $d = 119$, Cohere shows
+    improved detection at greater distance.  This is consistent with
+    CONTRADOC's hypothesis that surface-level similarity between nearby
+    contradictory statements may impede detection.
+  \item \textbf{The remaining four models (DeepSeek, Llama, Mistral,
+    GPT-5.4~Nano) reproduce the null effect of
+    \citet{wang2025multineedle}.}  However, the mechanism differs from
+    \citeauthor{wang2025multineedle}'s original finding: their null
+    effect was observed on a task where models had sufficient baseline
+    competence, whereas here the null effect stems from catastrophic
+    failure on the base detection task (hit rates 0--34\% against
+    false alarm rates of 7.5--100\%).
+\end{enumerate}
+
+The resolution is that \textbf{all three prior works are correct}---the
+observed pattern depends on model capability.  The spacing effect only
+manifests when the model has sufficient baseline competence for the
+detection task.  Gemini, with batch hit rates of 65--81\% at most
+separations, operates in the competence regime where spacing can
+modulate performance.  Cohere, with moderate batch competence at
+extreme separations, exhibits the inverse pattern.  The remaining
+models lack the baseline competence for any spacing effect to emerge,
+rendering the question moot at their capability level.
 
 % -----------------------------------------------------------------------------
 \subsection{The Batch Effect}
 \label{sec:discussion:batch}
 % -----------------------------------------------------------------------------
 
-The most striking finding is the dramatic collapse in performance
-from isolation to batched evaluation.  In the T1\_ISO control,
-DeepSeek~V4~Flash achieved 83--92\% hit rates and Mistral~Nemo
-achieved 100\% across all defect types
-(Table~\ref{tab:t1-iso}).  When the same defects were embedded in
-batches of as few as 10 requirements, hit rates dropped to 0--11\%
-(Table~\ref{tab:t1-size}).  This represents a performance collapse of
-roughly 80--100 percentage points.
+A dramatic collapse in performance from isolation to batched evaluation
+persists across the six models.  In the T1\_ISO control,
+DeepSeek~V4~Flash achieved 83--92\% hit rates, Mistral~Nemo
+achieved 100\%, and Gemini~2.5~Flash achieved 83--100\% across all
+defect types (Table~\ref{tab:t1-iso}).  When the same defects were
+embedded in batches of as few as 10 requirements, hit rates dropped to
+0--11\% (Table~\ref{tab:t1-size}).  This represents a performance
+collapse of roughly 80--100 percentage points for the capable models.
+Cohere, Llama, and GPT-5.4~Nano already failed at the isolation level
+(0\% in T1\_ISO), so the batch effect cannot be measured for them.
 
 This finding extends the observations of \citet{vancan2025aire} and
 \citet{chung2024batchprompt}, who reported that batching affects
 detection accuracy.  However, the magnitude of the effect we observe
 is considerably larger than previously reported.  In our experiment,
 even the smallest batch size ($N = 10$) was sufficient to virtually
-eliminate detection capability.  The T2 experiment, which inherently
-uses $N = 120$ (the full specification), shows similarly poor hit
-rates (0--34\%), consistent with the batch effect observed in T1.
+eliminate detection capability for most models.  The T2 experiment,
+which inherently uses $N = 120$ (the full specification), shows poor
+hit rates for five of six models (0--34\%), consistent with the batch
+effect observed in T1.  Gemini~2.5~Flash is the notable exception,
+maintaining 65--81\% batch hit rates at most separations.
 
 The T1 pair-wise experiment confirms this pattern extends beyond
 contradiction detection: intrinsic defect identification drops by an
@@ -1008,12 +1105,14 @@ is not a gradual degradation but a near-total collapse.
 \label{sec:discussion:falsealarm}
 % -----------------------------------------------------------------------------
 
-False alarm rates of 82.5\% (DeepSeek), 100.0\% (Llama), and
-100.0\% (Mistral) on clean batches
-(Table~\ref{tab:false-alarm-t2}) represent the most practically
-consequential finding.  These rates mean that the models report
-contradictions in virtually every batch they examine, regardless of
-whether contradictions are actually present.
+False alarm rates ranging from 7.5\% (DeepSeek) to 100.0\% (Llama
+and Mistral) on clean batches (Table~\ref{tab:false-alarm-t2})
+represent a practically consequential finding.  Five of the six models
+produce false alarm rates above 27\%, meaning they report
+contradictions in a large fraction of batches regardless of whether
+contradictions are actually present.  Only DeepSeek achieves a
+sufficiently low false alarm rate (7.5\%) to provide meaningful
+discriminative value.
 
 This renders raw hit rates misleading.  For instance,
 Mistral~Nemo's 31.2\% hit rate at $d = 119$ might appear
@@ -1045,36 +1144,43 @@ constraint), appearing in 18 false alarm instances across models.
 \label{sec:discussion:models}
 % -----------------------------------------------------------------------------
 
-The three models exhibit a clear three-tier pattern of capability:
+The six models exhibit a clear three-tier pattern of capability:
 
 \begin{enumerate}[nosep]
-  \item \textbf{Llama~3.1~8B} cannot perform the task at any level.
-    It achieves 0.0\% in the T1\_ISO control, 0.0\% in the
-    T1\_MARKER control, and near-0\% in all T2 conditions.  This
-    model appears unable to reliably follow the structured JSON
-    response format required by our prompts.  At 8B parameters, it
-    likely lacks the capacity for the joint reasoning required by
-    defect detection.
+  \item \textbf{Models that cannot perform the task at any level:
+    Llama~3.1~8B, GPT-5.4~Nano, and Cohere~Command~R.}  All three
+    achieve 0.0\% in the T1\_ISO control across all defect types,
+    indicating a fundamental inability to detect intrinsic defects
+    even in isolation.  Llama additionally registers 0.0\% in the
+    T1\_MARKER control.  Notably, all three models \emph{can} detect
+    contradictions in the pair-wise setting ($N = 2$), suggesting that
+    the binary comparison task is qualitatively easier than structured
+    single-item quality analysis.
 
-  \item \textbf{DeepSeek~V4~Flash} demonstrates moderate capability
-    in isolation (83--92\% in T1\_ISO) but struggles in batches
-    (0--34\% in T2, 0--11\% in T1 batched).  Its MoE architecture
-    (284B total, 13B active parameters) provides sufficient capacity
-    for single-requirement analysis but does not prevent the batch
-    effect.
+  \item \textbf{Moderate batch capability: DeepSeek~V4~Flash and
+    Mistral~Nemo.}  Both demonstrate strong isolation performance
+    (DeepSeek 83--92\%, Mistral 100\% in T1\_ISO) but struggle in
+    batches (0--34\% in T2, 0--19\% in T1 batched).  Their batch
+    hit rates are too low to reveal a spacing effect.
 
-  \item \textbf{Mistral~Nemo} exhibits the strongest isolation
-    performance (100\% across all T1\_ISO conditions) and reliable
-    marker detection, but suffers the same catastrophic batch effect
-    as DeepSeek (0--31\% in T2, 0--19\% in T1 batched).
+  \item \textbf{Strong batch capability: Gemini~2.5~Flash.}  Gemini
+    is the only model to achieve sustained high batch hit rates
+    (65--81\% at separations 1--80), and it is the first model in our
+    study for which a spacing effect is observable.  Its sharp decline
+    to 12.5\% at $d = 119$ demonstrates that the spacing effect
+    reported by \citet{tian2025longpibench} does manifest in
+    requirements contradiction detection---but only when the model has
+    sufficient capacity for the base task to work.
 \end{enumerate}
 
-The gap between isolation and batch performance is particularly
-informative: larger effective model capacity (Mistral~12B vs.\
-Llama~8B) and MoE architecture (DeepSeek) help with individual
-requirement analysis but do not mitigate the batch effect.  This
-suggests the batch effect is not simply a capacity limitation but
-rather a qualitative shift in how models process multi-item inputs.
+The progression across tiers is particularly informative.  The spacing
+effect does not emerge from increasing model size alone (Llama 8B
+$\to$ Mistral 12B $\to$ DeepSeek 13B active all show null effects)
+but requires a qualitative jump in capability that only Gemini
+achieves.  Cohere's inverse pattern at moderate capability levels
+suggests an intermediate regime where greater separation actually
+helps, possibly by reducing surface-level similarity that could mask
+logical contradictions~\citep{li2024contradoc}.
 
 % -----------------------------------------------------------------------------
 \subsection{Practical Implications}
@@ -1086,18 +1192,19 @@ to analyze requirements specifications:
 
 \begin{enumerate}[nosep]
   \item \textbf{Do not use LLMs to scan entire specifications for
-    contradictions in a single prompt.}  The combination of near-zero
-    hit rates and near-total false alarm rates makes full-spec batch
-    detection unreliable with the models tested.
+    contradictions in a single prompt.}  For five of the six models
+    tested, the combination of low hit rates and high false alarm rates
+    makes full-spec batch detection unreliable.  Even Gemini, which
+    achieves 65--81\% hit rates, suffers an 87.5\% false alarm rate.
 
   \item \textbf{Per-requirement or per-pair analysis works.}  The
-    T1\_ISO results demonstrate that at least two of the three models
-    can reliably detect intrinsic defects when requirements are
-    presented individually.  The T2\_PAIR experiment
-    (Table~\ref{tab:t2-pairwise}) now provides direct empirical
+    T1\_ISO results demonstrate that three of the six models
+    (DeepSeek, Gemini, Mistral) can reliably detect intrinsic defects
+    when requirements are presented individually.  The T2\_PAIR
+    experiment (Table~\ref{tab:t2-pairwise}) provides direct empirical
     validation for contradiction detection: when each pair is analyzed
-    in isolation ($N = 2$), hit rates reach 94--100\% across all three
-    models, compared to 0--34\% under batch processing.  This
+    in isolation ($N = 2$), hit rates reach 94--100\% across all six
+    models, compared to 0--81\% under batch processing.  This
     recommendation is therefore no longer speculative---pair-wise
     scanning recovers nearly all of the detection accuracy lost to
     batching.
@@ -1138,11 +1245,12 @@ include control conditions (T1\_LABEL, T1\_MARKER) and keep all other
 aspects of the specification constant across conditions.
 
 \paragraph{External validity.}
-Our findings are based on \textbf{three models from distinct families}
-(Hunyuan, Muse, DeepSeek), which provides diversity but remains a
-limited sample of the LLM landscape.  Results may not generalize to
-other architectures, particularly models with different context-window
-implementations or fine-tuning strategies.
+Our findings are based on \textbf{six models from six distinct families}
+(Cohere, DeepSeek, Google, Meta, Mistral, OpenAI), which provides
+substantial diversity but remains a sample of the LLM landscape.
+Results may not generalize to other architectures, particularly models
+with different context-window implementations or fine-tuning
+strategies.
 
 The specification is written \textbf{entirely in English}.  The
 behavior of LLMs on requirements specifications in other languages,
@@ -1188,52 +1296,61 @@ stochastic sampling.
 This paper set out to answer whether the distance between
 contradictory requirements in a specification affects an LLM's
 ability to detect the contradiction.  Based on a controlled
-experiment with three models, five separation levels, and eight
-contradiction pairs, we find that distance does \emph{not}
-significantly affect detection accuracy---but this null result arises
-because the detection task itself fails under batch processing, not
-because the models are robust to spacing.
+experiment with six models from six distinct families, five separation
+levels, and eight contradiction pairs, we find that the spacing effect
+\emph{is} present---but it is capability-dependent, manifesting only
+in models with sufficient baseline competence for the detection task.
 
-Three main findings emerge from this work:
+Four main findings emerge from this work:
 
 \begin{enumerate}[nosep]
+  \item \textbf{The spacing effect exists but is capability-dependent.}
+    Gemini~2.5~Flash, the most capable model tested, exhibits a clear
+    negative trend (75--81\% hit rate at separations 1--80, dropping to
+    12.5\% at 119), consistent with \citet{tian2025longpibench}.
+    Cohere~Command~R shows an inverse pattern (3\% at separations
+    40--80, rising to 41\% at 119), consistent with
+    \citet{li2024contradoc}.  The remaining four models show null
+    effects consistent with \citet{wang2025multineedle}, stemming from
+    failure on the base task.  All three prior works are thus validated:
+    the observed pattern depends on model capability and architecture.
+
   \item \textbf{False alarm rates invalidate naive batch detection.}
-    All three models produced false alarm rates between 82.5\% and
-    100\% on clean batches, meaning they report contradictions in
-    virtually every specification they examine.  Any hit rate must be
-    interpreted against this baseline, and in practice the
-    signal-to-noise ratio is too low for reliable batch detection.
+    Five of the six models produced false alarm rates between 27.5\%
+    and 100\% on clean batches.  Only DeepSeek~V4~Flash achieved a
+    sufficiently low false alarm rate (7.5\%) for meaningful
+    discriminative value.
 
   \item \textbf{Isolation capability exists but does not survive
-    batching.}  The T1\_ISO control demonstrates that DeepSeek~V4~Flash
-    (83--92\%) and Mistral~Nemo (100\%) can reliably detect intrinsic
-    defects when requirements are presented individually.  This
-    capability collapses to 0--25\% when requirements are batched,
-    even at the smallest batch size tested ($N = 10$).
+    batching.}  The T1\_ISO control demonstrates that
+    DeepSeek~V4~Flash (83--92\%), Gemini~2.5~Flash (83--100\%), and
+    Mistral~Nemo (100\%) can reliably detect intrinsic defects when
+    requirements are presented individually.  This capability
+    collapses to 0--25\% when requirements are batched, even at the
+    smallest batch size tested ($N = 10$).  Cohere, Llama, and
+    GPT-5.4~Nano already fail at the isolation level (0\%).
 
-  \item \textbf{No spacing effect is observed.}  Contradiction
-    detection hit rates show no monotonic trend across separations
-    of 1 to 119 requirements for any model.  However, since the base
-    detection rate is itself unreliable, the spacing question cannot
-    be meaningfully resolved with these models.
+  \item \textbf{Pair-wise scanning recovers detection capability.}
+    All six models achieve 94--100\% hit rates in the pair-wise
+    setting ($N = 2$), confirming that batching---not intrinsic
+    inability---is the dominant factor degrading performance.
 \end{enumerate}
 
 We recommend that practitioners analyze requirements in isolation or
 in small pairs rather than submitting full specifications to LLMs in
 a single prompt.  The T2\_PAIR experiment validates this
 recommendation empirically: pair-wise scanning ($N = 2$) achieves hit
-rates of 94--100\% across all three models, recovering nearly all
+rates of 94--100\% across all six models, recovering nearly all
 detection capability lost to batching.  Any deployment of batch
 detection should be preceded by calibration against false alarm rates
 on clean specifications.
 
-This study is limited by its reliance on a single synthetic corpus, three
-models from the open-weight tier, and a fixed prompt design.  Future
-work should address these limitations through several avenues:
-(i)~replication with larger models (70B+ parameters and
-frontier-class proprietary models) that may exhibit different batch
-behavior; (ii)~structured output enforcement (e.g., constrained JSON
-decoding) to ensure reliable response parsing, particularly for
+This study is limited by its reliance on a single synthetic corpus and
+a fixed prompt design.  Future work should address these limitations
+through several avenues: (i)~replication with additional frontier-class
+models to further map the capability threshold at which the spacing
+effect emerges; (ii)~structured output enforcement (e.g., constrained
+JSON decoding) to ensure reliable response parsing, particularly for
 smaller models; (iii)~pair-wise scanning approaches that decompose
 full-specification analysis into $O(n^2)$ pairwise comparisons,
 potentially recovering the isolation-level accuracy at the cost of

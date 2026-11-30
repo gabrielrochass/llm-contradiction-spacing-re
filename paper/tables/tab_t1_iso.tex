@@ -2,13 +2,13 @@
   \centering
   \caption{T1 isolation control: hit rate by defect type (ceiling, 95\% Wilson CI).}
   \label{tab:t1-iso}
-  \begin{tabular}{lrrr}
+  \begin{tabular}{lrrrrrr}
     \toprule
-    defect\_type & DeepSeek V4 Flash & Llama 3.1 8B & Mistral Nemo \\
+    defect\_type & Cohere Command R & DeepSeek V4 Flash & Gemini 2.5 Flash & Llama 3.1 8B & Mistral Nemo & GPT-5.4 Nano \\
     \midrule
-    ambiguity & 91.7 (74.2--97.7) & 0.0 (0.0--13.8) & 100.0 (86.2--100.0) \\
-    incompleteness & 83.3 (64.1--93.3) & 0.0 (0.0--13.8) & 100.0 (86.2--100.0) \\
-    unverifiable & 83.3 (64.1--93.3) & 0.0 (0.0--13.8) & 100.0 (86.2--100.0) \\
+    ambiguity & 0.0 (0.0--0.0) & 91.7 (74.2--97.7) & 100.0 (86.2--100.0) & 0.0 (0.0--13.8) & 100.0 (86.2--100.0) & 0.0 (0.0--0.0) \\
+    incompleteness & 0.0 (0.0--0.0) & 83.3 (64.1--93.3) & 83.3 (64.1--93.3) & 0.0 (0.0--13.8) & 100.0 (86.2--100.0) & 0.0 (0.0--0.0) \\
+    unverifiable & 0.0 (0.0--0.0) & 83.3 (64.1--93.3) & 83.3 (64.1--93.3) & 0.0 (0.0--13.8) & 100.0 (86.2--100.0) & 0.0 (0.0--0.0) \\
     \bottomrule
   \end{tabular}
 \end{table}
