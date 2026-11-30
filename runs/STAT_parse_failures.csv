@@ -1,9 +1,9 @@
 model,task,total,parsed_ok,parsed_fail,fail_rate
-cohere/command-r-08-2024,T1,0,0,0,0.0
-cohere/command-r-08-2024,T1_CLEAN,0,0,0,0.0
-cohere/command-r-08-2024,T1_ISO,0,0,0,0.0
-cohere/command-r-08-2024,T1_LABEL,0,0,0,0.0
-cohere/command-r-08-2024,T1_MARKER,0,0,0,0.0
+cohere/command-r-08-2024,T1,108,108,0,0.0
+cohere/command-r-08-2024,T1_CLEAN,20,20,0,0.0
+cohere/command-r-08-2024,T1_ISO,72,72,0,0.0
+cohere/command-r-08-2024,T1_LABEL,27,27,0,0.0
+cohere/command-r-08-2024,T1_MARKER,36,36,0,0.0
 cohere/command-r-08-2024,T2,160,160,0,0.0
 cohere/command-r-08-2024,T2_CLEAN,40,40,0,0.0
 cohere/command-r-08-2024,T2_OPEN,32,32,0,0.0
