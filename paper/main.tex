@@ -462,12 +462,17 @@ interface to models from different providers.  We select three models
 from distinct families to maximize diversity:
 
 \begin{enumerate}[nosep]
-  \item \textbf{Tencent Hunyuan 4 Flash} --- a large-context model
-    from the Hunyuan family.
-  \item \textbf{Muse Ember} --- an instruction-tuned model emphasizing
-    reasoning.
-  \item \textbf{DeepSeek V4.1 Flash} --- a cost-efficient model from
-    the DeepSeek family.
+  \item \textbf{Mistral Nemo} (\texttt{mistralai/mistral-nemo}) --- a
+    12B-parameter model from Mistral AI, jointly developed with NVIDIA,
+    with a 128K-token context window.
+  \item \textbf{Llama 3.1 8B Instruct}
+    (\texttt{meta-llama/llama-3.1-8b-instruct}) --- Meta's widely
+    adopted open-weight instruction-tuned model with a 128K-token
+    context window.
+  \item \textbf{DeepSeek V4 Flash}
+    (\texttt{deepseek/deepseek-v4-flash-0731}) --- a Mixture-of-Experts
+    model (284B total, 13B active parameters) from the DeepSeek family,
+    with a 1M-token context window.
 \end{enumerate}
 
 For all runs, we set temperature $= 0$ and use a fixed random seed to

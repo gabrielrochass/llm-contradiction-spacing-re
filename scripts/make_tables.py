@@ -30,9 +30,9 @@ TABLES_DIR = PROJECT_DIR / "paper" / "tables"
 # Model name mapping
 # ---------------------------------------------------------------------------
 MODEL_NAME_MAP: dict[str, str] = {
-    "tencent/hy4-flash": "Hunyuan 4 Flash",
-    "meta/muse-ember": "Muse Ember",
-    "deepseek/deepseek-v4.1-flash-1017": "DeepSeek V4.1 Flash",
+    "mistralai/mistral-nemo": "Mistral Nemo",
+    "meta-llama/llama-3.1-8b-instruct": "Llama 3.1 8B",
+    "deepseek/deepseek-v4-flash-0731": "DeepSeek V4 Flash",
 }
 
 

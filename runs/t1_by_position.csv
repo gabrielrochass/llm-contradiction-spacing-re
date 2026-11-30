@@ -1,0 +1,4 @@
+position,deepseek/deepseek-v4-flash-0731,meta-llama/llama-3.1-8b-instruct,mistralai/mistral-nemo
+begin,8.3 (2.9-21.8),0.0 (0.0-9.6),2.8 (0.5-14.2)
+end,5.6 (1.5-18.1),2.8 (0.5-14.2),19.4 (9.8-35.0)
+middle,11.1 (4.4-25.3),0.0 (0.0-9.6),0.0 (0.0-9.6)

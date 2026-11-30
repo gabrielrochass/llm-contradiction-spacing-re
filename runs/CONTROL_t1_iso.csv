@@ -1,0 +1,4 @@
+defect_type,deepseek/deepseek-v4-flash-0731,meta-llama/llama-3.1-8b-instruct,mistralai/mistral-nemo
+ambiguity,91.7 (74.2-97.7),0.0 (0.0-13.8),100.0 (86.2-100.0)
+incompleteness,83.3 (64.1-93.3),0.0 (0.0-13.8),100.0 (86.2-100.0)
+unverifiable,83.3 (64.1-93.3),0.0 (0.0-13.8),100.0 (86.2-100.0)

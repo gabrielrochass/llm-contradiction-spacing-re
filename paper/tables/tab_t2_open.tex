@@ -1,0 +1,15 @@
+\begin{table}[htbp]
+  \centering
+  \caption{T2 comparison of default vs.\ open prompt templates at extreme separations.}
+  \label{tab:t2-open}
+  \begin{tabular}{lrrrrrrrrr}
+    \toprule
+    separation & \multicolumn{3}{c}{DeepSeek V4 Flash} & \multicolumn{3}{c}{Llama 3.1 8B} & \multicolumn{3}{c}{Mistral Nemo} \\
+    \cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+     & default hit & open hit & open uncertain & default hit & open hit & open uncertain & default hit & open hit & open uncertain \\
+    \midrule
+    1 & 25.0 (13.3--42.1) & -- & -- & 6.2 (1.7--20.1) & -- & -- & 28.1 (15.6--45.4) & -- & -- \\
+    119 & 18.8 (8.9--35.3) & -- & -- & 0.0 (0.0--10.7) & -- & -- & 31.2 (18.0--48.6) & -- & -- \\
+    \bottomrule
+  \end{tabular}
+\end{table}

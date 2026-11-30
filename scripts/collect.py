@@ -372,6 +372,46 @@ def format_user_message(pairs: list[tuple[str, str]]) -> str:
 # API call
 # ---------------------------------------------------------------------------
 
+import re as _re
+
+
+def _parse_json_response(text: str) -> dict | None:
+    """Extract JSON from model response, handling markdown code blocks."""
+    if not text:
+        return None
+    # Try direct parse first
+    try:
+        return json.loads(text)
+    except (json.JSONDecodeError, TypeError):
+        pass
+    # Try extracting from ```json ... ``` code block
+    m = _re.search(r"```(?:json)?\s*\n?(.*?)\n?```", text, _re.DOTALL)
+    if m:
+        try:
+            return json.loads(m.group(1).strip())
+        except (json.JSONDecodeError, TypeError):
+            pass
+    # Try finding first { ... } block
+    m = _re.search(r"\{[^{}]*\}", text)
+    if m:
+        try:
+            return json.loads(m.group(0))
+        except (json.JSONDecodeError, TypeError):
+            pass
+    return None
+
+
+def _clean_parsed(parsed: dict | None) -> dict | None:
+    """Strip brackets from requirement IDs in parsed response."""
+    if not isinstance(parsed, dict):
+        return parsed
+    cleaned = {k: v for k, v in parsed.items()}
+    for key in ("req_a", "req_b", "req_id"):
+        if key in cleaned and isinstance(cleaned[key], str):
+            cleaned[key] = cleaned[key].strip("[]")
+    return cleaned
+
+
 def call_openrouter(
     model: str,
     system_prompt: str,
@@ -430,11 +470,7 @@ def call_openrouter(
     tokens_out = usage.get("completion_tokens", 0)
 
     # Parse model response as JSON
-    parsed = None
-    try:
-        parsed = json.loads(raw_content)
-    except (json.JSONDecodeError, TypeError):
-        pass
+    parsed = _clean_parsed(_parse_json_response(raw_content))
 
     return {
         "response_raw": raw_content,

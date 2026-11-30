@@ -1,0 +1,4 @@
+model,false_alarm_rate,n_runs
+deepseek/deepseek-v4-flash-0731,82.5,40
+meta-llama/llama-3.1-8b-instruct,100.0,40
+mistralai/mistral-nemo,100.0,40
