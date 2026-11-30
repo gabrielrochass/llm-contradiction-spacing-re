@@ -1,0 +1,66 @@
+[
+  {
+    "pair_id": "CONTRA-01",
+    "anchor_id": "REQ-AS-003",
+    "anchor_text": "The system shall require patients to book appointments at least 24 hours in advance of the desired appointment time.",
+    "injected_id": "INJ-01",
+    "injected_text": "The system shall allow patients to book same-day urgent care appointments for any available slot that is at least 2 hours in the future, without requiring advance booking.",
+    "contradiction_explanation": "REQ-AS-003 mandates a 24-hour minimum booking window for all appointments, while INJ-01 permits same-day bookings with only 2 hours advance notice. No single scheduling policy can enforce both a 24-hour minimum and a 2-hour minimum simultaneously for the same patient population."
+  },
+  {
+    "pair_id": "CONTRA-02",
+    "anchor_id": "REQ-AS-009",
+    "anchor_text": "The system shall automatically mark a patient as no-show if they have not checked in within 15 minutes after the scheduled appointment start time.",
+    "injected_id": "INJ-02",
+    "injected_text": "The system shall hold a patient's appointment slot for 30 minutes past the scheduled start time before releasing it, and shall not apply any no-show penalties until the full 30-minute grace period has elapsed.",
+    "contradiction_explanation": "REQ-AS-009 triggers no-show status at 15 minutes, while INJ-02 requires the system to hold the slot for 30 minutes and defer penalties until then. The no-show cannot be both applied at 15 minutes and withheld until 30 minutes."
+  },
+  {
+    "pair_id": "CONTRA-03",
+    "anchor_id": "REQ-MR-005",
+    "anchor_text": "The system shall retain all medical records for a minimum of 10 years after the patient's last visit, in compliance with applicable healthcare data retention regulations.",
+    "injected_id": "INJ-03",
+    "injected_text": "The system shall automatically and permanently delete all patient medical records 18 months after the patient's last appointment to minimize data liability and storage costs, with no option for recovery after deletion.",
+    "contradiction_explanation": "REQ-MR-005 requires a minimum 10-year retention period, while INJ-03 mandates permanent deletion after 18 months. These two retention policies are mutually exclusive for the same medical records."
+  },
+  {
+    "pair_id": "CONTRA-04",
+    "anchor_id": "REQ-MR-003",
+    "anchor_text": "The system shall restrict access to a patient's medical records to the treating doctor, the patient themselves, and authorized clinical staff with an active need-to-know role assignment.",
+    "injected_id": "INJ-04",
+    "injected_text": "The system shall grant all licensed doctors in the hospital read access to any patient's complete medical record to facilitate cross-departmental consultation and ensure continuity of care without requiring prior authorization.",
+    "contradiction_explanation": "REQ-MR-003 restricts record access to the treating doctor and authorized staff with need-to-know, while INJ-04 grants unrestricted read access to all licensed doctors. The access model cannot simultaneously restrict to treating doctors and open to all doctors."
+  },
+  {
+    "pair_id": "CONTRA-05",
+    "anchor_id": "REQ-NS-002",
+    "anchor_text": "The system shall send a reminder notification to the patient 48 hours before the scheduled appointment time via email and SMS.",
+    "injected_id": "INJ-05",
+    "injected_text": "The system shall send the first appointment reminder notification exactly 24 hours before the scheduled appointment time, and no reminders shall be sent more than 24 hours in advance to avoid premature notifications that patients tend to forget.",
+    "contradiction_explanation": "REQ-NS-002 mandates a reminder at the 48-hour mark, while INJ-05 explicitly prohibits any reminder more than 24 hours before the appointment. Sending a reminder at 48 hours violates the 24-hour maximum advance notice rule."
+  },
+  {
+    "pair_id": "CONTRA-06",
+    "anchor_id": "REQ-AC-005",
+    "anchor_text": "The system shall terminate inactive user sessions after 15 minutes of inactivity and require the user to re-authenticate before resuming their session.",
+    "injected_id": "INJ-06",
+    "injected_text": "The system shall maintain active sessions for clinical staff for the entire duration of their scheduled shift without requiring re-authentication, to prevent workflow interruptions during patient care activities.",
+    "contradiction_explanation": "REQ-AC-005 enforces a 15-minute inactivity timeout for all users, while INJ-06 requires that clinical staff sessions persist for entire shifts without re-authentication. Clinical staff cannot be simultaneously subject to a 15-minute timeout and exempt from session expiration."
+  },
+  {
+    "pair_id": "CONTRA-07",
+    "anchor_id": "REQ-BP-006",
+    "anchor_text": "The system shall apply a no-show fee of a fixed amount configured by the clinic administrator to patients who miss their appointment without prior cancellation.",
+    "injected_id": "INJ-07",
+    "injected_text": "The system shall not impose any financial penalties or fees on patients for missed appointments under any circumstances, as the clinic's policy is to absorb no-show costs to maintain patient satisfaction and accessibility.",
+    "contradiction_explanation": "REQ-BP-006 requires charging a no-show fee for missed appointments, while INJ-07 categorically prohibits any financial penalties for missed appointments. The billing module cannot both charge and not charge fees for the same no-show event."
+  },
+  {
+    "pair_id": "CONTRA-08",
+    "anchor_id": "REQ-AS-011",
+    "anchor_text": "The system shall enforce a maximum of three active future appointments per patient per specialty to prevent over-reservation of scarce specialist slots.",
+    "injected_id": "INJ-08",
+    "injected_text": "The system shall allow patients to book an unlimited number of future appointments across all specialties to ensure they can secure all necessary follow-up care without artificial constraints on their healthcare planning.",
+    "contradiction_explanation": "REQ-AS-011 caps future appointments at three per specialty per patient, while INJ-08 explicitly removes any limit on future bookings. The scheduling system cannot enforce a cap of three and simultaneously allow unlimited bookings."
+  }
+]

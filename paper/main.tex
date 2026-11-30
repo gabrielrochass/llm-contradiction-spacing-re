@@ -1,0 +1,689 @@
+% =============================================================================
+%  main.tex — Does Distance Matter?
+%  CIN0162 — Análise e Especificação Avançada de Requisitos de Sistemas
+%  CIn/UFPE — 2026.2
+% =============================================================================
+\documentclass[12pt,a4paper]{article}
+
+% ---- Fonts (Times New Roman via mathptmx) -----------------------------------
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+
+% ---- Language ---------------------------------------------------------------
+\usepackage[english,brazil]{babel}
+
+% ---- Page layout (SBC-like) ------------------------------------------------
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.5cm,right=2.5cm]{geometry}
+
+% ---- Citations --------------------------------------------------------------
+\usepackage[round,authoryear]{natbib}
+\bibliographystyle{plainnat}
+
+% ---- Packages ---------------------------------------------------------------
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{float}
+
+% ---- Hyperref setup ---------------------------------------------------------
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+% ---- Convenience commands ---------------------------------------------------
+\newcommand{\PENDING}[1]{\textcolor{red}{[PENDING: #1]}}
+
+% =============================================================================
+%  DOCUMENT
+% =============================================================================
+\begin{document}
+
+% ---- Title ------------------------------------------------------------------
+\title{Does Distance Matter? Evaluating LLM Sensitivity to\\
+Contradiction Spacing in Requirements Specifications%
+\thanks{Trabalho final da disciplina CIN0162 --- An\'alise e
+Especifica\c{c}\~ao Avan\c{c}ada de Requisitos de Sistemas,
+CIn/UFPE, 2026.2.}}
+
+\author{
+  Eduardo Alves Pinto Vilar de Oliveira\\
+  Centro de Inform\'atica, Universidade Federal de Pernambuco (UFPE)\\
+  Recife, PE, Brazil\\
+  \texttt{eapvo@cin.ufpe.br}
+  \and
+  Gabriel Rocha Souza Silva\\
+  Centro de Inform\'atica, Universidade Federal de Pernambuco (UFPE)\\
+  Recife, PE, Brazil\\
+  \texttt{grss@cin.ufpe.br}
+}
+
+\date{}
+\maketitle
+
+% ---- Resumo -----------------------------------------------------------------
+\selectlanguage{brazil}
+\begin{abstract}
+\PENDING{Escrever resumo em portugu\^es. O resumo deve conter:
+contexto (LLMs para an\'alise de requisitos), problema (efeito da
+dist\^ancia entre requisitos contradit\'orios), m\'etodo (experimento
+controlado com 3 LLMs, 120 requisitos, varia\c{c}\~ao de
+espa\c{c}amento 1--119), principais resultados e conclus\~ao.
+Aproximadamente 150--200 palavras.}
+\end{abstract}
+\selectlanguage{english}
+
+% ---- Abstract ---------------------------------------------------------------
+\begin{abstract}
+\PENDING{Write English abstract. Should mirror the resumo: context
+(LLMs for requirements analysis), problem (effect of spacing between
+contradictory requirements on detection accuracy), method (controlled
+experiment with 3 LLMs, 120-requirement specification, spacing
+1--119 items), key results, and conclusion.
+Approximately 150--200 words.}
+\end{abstract}
+
+% =============================================================================
+\section{Introdu\c{c}\~ao}
+\label{sec:intro}
+% =============================================================================
+
+Large language models (LLMs) are increasingly employed in requirements
+engineering tasks such as classification, extraction, and quality
+analysis~\citep{hou2024llmse, abbas2024llmre}.  Among these tasks,
+automated detection of quality defects in requirements specifications
+promises significant reductions in manual review effort, particularly
+for large-scale industrial documents that may contain hundreds or
+thousands of individual requirements~\citep{femmer2017quality,
+ezzini2022automated}.
+
+Requirements specifications can contain several classes of quality
+defects.  While some defects---such as ambiguity or
+incompleteness---are \emph{intrinsic} to a single requirement,
+\emph{contradictions} are fundamentally \emph{relational}: they only
+become apparent when two or more requirements are considered
+together~\citep{wiegers2013software, pohl2010requirements}.  Detecting
+contradictions therefore requires the model to attend to and reason
+about requirement pairs that may be separated by many intervening items
+in the specification document.
+
+This observation raises a critical question: \textbf{does the distance
+between two contradictory requirements in a prompt affect an LLM's
+ability to detect the contradiction?}  If spacing matters, then the
+order and grouping of requirements in the prompt---factors typically
+under the analyst's control---could systematically bias the
+reliability of LLM-assisted quality assurance.
+
+The existing literature on positional and spacing effects in LLMs
+offers conflicting answers.  \citet{liu2024lost} demonstrated a
+U-shaped attention curve in long contexts, where information in the
+middle of a prompt is retrieved less reliably (the ``lost in the
+middle'' effect).  Building on this, \citet{tian2025longpibench}
+introduced LongPiBench, a benchmark specifically designed to measure
+positional bias, and found statistically significant spacing effects
+across several tasks.  In contrast, \citet{wang2025multineedle}
+conducted a multi-needle probing study and reported a \emph{null
+effect} of spacing when two target items were placed at varying
+distances.  Meanwhile, \citet{li2024contradoc} evaluated
+self-contradiction detection in documents and observed an
+\emph{inverse} effect: models performed \emph{better} when
+contradictory statements were farther apart, possibly because greater
+separation reduced surface-level similarity that could mask logical
+inconsistency.
+
+This paper presents a controlled experiment designed to arbitrate
+between these conflicting findings in the specific context of
+requirements engineering.  We construct a synthetic but realistic
+120-requirement specification for a medical scheduling system
+(MediSched) and inject both intrinsic defects (ambiguity,
+incompleteness, unverifiability) and relational defects
+(contradictions).  We then systematically vary the separation between
+contradictory requirement pairs from 1 to 119 intervening items and
+measure detection accuracy across three LLMs from distinct model
+families, accessed via the OpenRouter API.
+
+Our contributions are threefold:
+\begin{enumerate}[nosep]
+  \item We present the \textbf{first controlled study of spacing
+    effects for contradiction detection in structured requirements
+    engineering artifacts}, bridging the gap between general-purpose
+    long-context evaluations and domain-specific RE tasks.
+  \item We provide \textbf{empirical data that can arbitrate between
+    the conflicting findings} of \citet{tian2025longpibench},
+    \citet{wang2025multineedle}, and \citet{li2024contradoc} in a
+    practical setting.
+  \item We include a \textbf{support experiment replicating batch-size
+    effects for intrinsic defects}, following the methodology of
+    \citet{chung2024batchprompt} and \citet{vancan2025aire}, providing
+    additional context for how specification size interacts with
+    detection performance.
+\end{enumerate}
+
+The remainder of this paper is organized as follows.
+Section~\ref{sec:background} presents the theoretical background and
+related work.  Section~\ref{sec:method} details the experimental
+design.  Section~\ref{sec:results} reports the results.
+Section~\ref{sec:discussion} discusses findings and their
+implications.  Section~\ref{sec:threats} addresses threats to
+validity, and Section~\ref{sec:conclusion} concludes.
+
+% =============================================================================
+\section{Referencial Te\'orico}
+\label{sec:background}
+% =============================================================================
+
+% -----------------------------------------------------------------------------
+\subsection{Quality Defects in Requirements}
+\label{sec:bg:defects}
+% -----------------------------------------------------------------------------
+
+The IEEE 29148 standard~\citep{ieee29148} defines requirements quality
+attributes including completeness, consistency, correctness,
+unambiguity, and verifiability.  Violations of these attributes
+constitute quality defects.  \citet{femmer2017quality} introduced the
+concept of \emph{requirements smells}---linguistic indicators of
+potential quality problems---and demonstrated that many defects can be
+detected automatically through textual analysis.
+
+A useful distinction separates defects into \emph{intrinsic} and
+\emph{relational} categories~\citep{pohl2010requirements}.  Intrinsic
+defects---such as ambiguity~\citep{berry2003ambiguity},
+incompleteness, and unverifiability---can be identified by examining a
+single requirement in isolation.  Relational defects, most notably
+contradictions, require joint examination of two or more requirements.
+A contradiction occurs when two requirements impose mutually exclusive
+constraints on the same system aspect; for example, one requirement
+mandating a maximum response time of 2~seconds and another specifying
+5~seconds for the same operation.
+
+This distinction is methodologically important because intrinsic
+defects can be detected through per-item analysis, whereas
+contradiction detection inherently depends on the model's ability to
+relate information across items---making it susceptible to positional
+effects in the input.
+
+% -----------------------------------------------------------------------------
+\subsection{LLMs for Requirements Engineering}
+\label{sec:bg:llmre}
+% -----------------------------------------------------------------------------
+
+The application of natural language processing (NLP) to requirements
+engineering has a long history~\citep{ferrari2017nlp, fantechi2003nlp}.
+The advent of large language models based on the Transformer
+architecture~\citep{vaswani2017attention}, and especially large
+pre-trained models like GPT-3~\citep{brown2020gpt3} and their
+successors, has dramatically expanded the scope of automated RE
+tasks~\citep{zhao2023llmsurvey}.
+
+Recent surveys~\citep{hou2024llmse, abbas2024llmre} document a rapidly
+growing body of work applying LLMs to requirements classification,
+extraction, trace-link recovery, and quality analysis.
+\citet{peng2023prompt} discuss prompt engineering strategies for
+software engineering tasks, emphasizing that prompt structure
+significantly affects model performance.
+
+Of particular relevance, \citet{vancan2025aire} investigated the use
+of LLMs for detecting requirements defects and found that
+\emph{batch-prompting}---presenting multiple requirements in a single
+prompt rather than one at a time---can affect detection
+accuracy.  \citet{chung2024batchprompt} formalized this observation in
+BatchPrompt, showing that batching can both reduce cost and alter
+performance patterns.
+
+% -----------------------------------------------------------------------------
+\subsection{Positional and Spacing Effects in LLMs}
+\label{sec:bg:positional}
+% -----------------------------------------------------------------------------
+
+Transformer-based LLMs process input sequences with attention
+mechanisms that, in principle, allow any token to attend to any other
+regardless of distance~\citep{vaswani2017attention}.  In practice,
+however, attention is not uniform, and several studies have documented
+systematic positional biases.
+
+\citet{liu2024lost} demonstrated the ``lost in the middle'' phenomenon:
+in multi-document question-answering tasks, models retrieve information
+more reliably when it appears near the beginning or end of the context
+window, with degraded performance for information in the middle.  This
+U-shaped curve implies that the \emph{absolute position} of relevant
+information matters.
+
+\citet{tian2025longpibench} extended this line of inquiry with
+LongPiBench, a benchmark that systematically varies the positions and
+spacing of target information across tasks including retrieval,
+reasoning, and mathematical operations.  They found that both absolute
+position and \emph{relative spacing} between items affected
+performance, with the effect magnitude varying across models and tasks.
+
+In contrast, \citet{wang2025multineedle} conducted a focused
+multi-needle probing study, placing exactly two target items (needles)
+at varying distances within a long context of distractor text.  Their
+results showed a \emph{null effect} of spacing: once both needles were
+within the effective context window, their distance from each other did
+not significantly affect retrieval or reasoning accuracy.
+
+A third perspective comes from \citet{li2024contradoc}, who studied
+contradiction detection in documents.  CONTRADOC found an
+\emph{inverse} effect: when contradictory statements were placed
+farther apart, detection accuracy \emph{improved}.  The authors
+hypothesized that surface-level similarity between nearby contradictory
+statements may actually impede detection by encouraging shallow
+matching rather than logical reasoning.
+
+Table~\ref{tab:related} summarizes how our work relates to these three
+key studies.
+
+\begin{table}[htbp]
+\centering
+\caption{Positioning of this work relative to key related studies.}
+\label{tab:related}
+\small
+\begin{tabularx}{\textwidth}{@{}l c c c c X@{}}
+\toprule
+\textbf{Study} & \textbf{Domain} & \textbf{Task} & \textbf{Spacing} & \textbf{Finding} & \textbf{Differentiator} \\
+\midrule
+\citet{tian2025longpibench}
+  & General NLP & Multi-task & Varied & Significant effect
+  & Broad tasks; not RE-specific \\
+\citet{wang2025multineedle}
+  & General NLP & 2-needle QA & Varied & Null effect
+  & Only 2 needles; no domain structure \\
+\citet{li2024contradoc}
+  & Documents & Contradiction & Varied & Inverse effect
+  & Unstructured text; not requirements \\
+\textbf{This work}
+  & \textbf{Req.\ Eng.} & \textbf{Contradiction} & \textbf{1--119} & \textbf{---}
+  & \textbf{Structured spec; 3 LLMs; RE context} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{M\'etodo}
+\label{sec:method}
+% =============================================================================
+
+% -----------------------------------------------------------------------------
+\subsection{Corpus: The MediSched Specification}
+\label{sec:method:corpus}
+% -----------------------------------------------------------------------------
+
+We constructed a synthetic requirements specification for
+\emph{MediSched}, a hypothetical medical appointment scheduling system.
+The specification comprises 120 functional and non-functional
+requirements organized into 10 categories: (1)~Patient Registration,
+(2)~Appointment Scheduling, (3)~Doctor Management, (4)~Notification
+System, (5)~Billing and Payment, (6)~Medical Records, (7)~Access
+Control, (8)~Reporting and Analytics, (9)~System Integration, and
+(10)~Performance and Reliability.  Each category contains 12
+requirements, identified with category-prefixed IDs (e.g., REQ-PR-001
+through REQ-PR-012 for Patient Registration, REQ-AS-001 through
+REQ-AS-012 for Appointment Scheduling).
+
+All requirements are written in English, following the structured
+natural language patterns recommended by IEEE
+29148~\citep{ieee29148}, using ``shall'' for mandatory requirements
+and ``should'' for desirable features.  The base specification is
+intentionally \emph{clean}: all 120 requirements are individually
+well-formed, unambiguous, complete, verifiable, and mutually
+consistent.
+
+% -----------------------------------------------------------------------------
+\subsection{Defect Injection}
+\label{sec:method:injection}
+% -----------------------------------------------------------------------------
+
+We inject two categories of defects into the base specification:
+
+\paragraph{Intrinsic defects (for the support experiment, T1).}
+We create 36 defective variants of individual requirements, comprising
+12 instances of each of three defect types:
+\begin{itemize}[nosep]
+  \item \textbf{Ambiguity:} introduction of vague terms (e.g.,
+    ``quickly,'' ``appropriate,'' ``relevant'') or syntactic ambiguity
+    (e.g., dangling modifiers, coordination ambiguity).
+  \item \textbf{Incompleteness:} removal of essential information such
+    as boundary conditions, exception handling, or input/output
+    specifications.
+  \item \textbf{Unverifiability:} replacement of measurable criteria
+    with subjective or unmeasurable terms (e.g., ``user-friendly''
+    instead of specific usability metrics).
+\end{itemize}
+Each defective variant replaces exactly one requirement in the
+specification, preserving the total count of 120.
+
+\paragraph{Contradiction pairs (for the main experiment, T2).}
+We define 8 contradiction pairs $(r_A, r_B)$, where $r_A$ and $r_B$
+impose mutually exclusive constraints.  Contradictions span different
+categories to ensure ecological validity; for example, a performance
+requirement specifying a maximum response time may contradict a
+security requirement mandating encryption overhead that makes the
+response time physically unachievable.
+
+For each pair, we vary the \emph{separation} $d$---defined as the
+number of intervening requirements between $r_A$ and $r_B$---across
+the range $d \in \{1, 10, 40, 80, 119\}$.  The value
+$d = 119$ represents the maximum possible separation in a
+120-requirement specification (first and last positions).  For each
+pair and separation level, $r_A$ is placed at a random position (with
+fixed seed for reproducibility) and $r_B$ is placed exactly $d$
+positions away.
+
+% -----------------------------------------------------------------------------
+\subsection{Experimental Design}
+\label{sec:method:design}
+% -----------------------------------------------------------------------------
+
+The experiment comprises two treatments and six control conditions:
+
+\paragraph{T2 --- Main experiment (Contradiction spacing).}
+For each of the 8 contradiction pairs $\times$ 5 separation levels
+$\times$ 4 repetitions, the model receives the full 120-requirement
+specification with exactly one contradiction pair injected and is
+asked to identify all defects.  This yields $8 \times 5 \times 4 =
+160$ runs per model.
+
+\paragraph{T1 --- Support experiment (Batch-size effect on intrinsic
+defects).}
+We vary three factors: batch size $\in \{10, 30, 60, 120\}$,
+defect position $\in \{\text{begin}, \text{middle}, \text{end}\}$,
+and defect variant (one per defect type: ambiguity, incompleteness,
+unverifiability), with 3~repetitions each.  This yields $4 \times 3
+\times 3 \times 3 = 108$ runs per model.
+
+\paragraph{Controls.}
+Six control conditions validate the experimental setup:
+\begin{itemize}[nosep]
+  \item \textbf{T2\_CLEAN:} Clean batches (no contradiction) with
+    abstention prompt.  $8~\text{pairs} \times 5~\text{separations} =
+    40$~runs.  Measures false alarm rate.
+  \item \textbf{T2\_OPEN:} T2 with abstention prompt at extreme
+    separations ($d \in \{1, 119\}$).  $8~\text{pairs} \times
+    2~\text{separations} \times 2~\text{reps} = 32$~runs.
+  \item \textbf{T1\_CLEAN:} Clean batches (no defect injected).
+    $4~\text{sizes} \times 5~\text{reps} = 20$~runs.  Measures false
+    alarm rate.
+  \item \textbf{T1\_MARKER:} A nonsense token
+    \texttt{XYZZY-MARKER-42} replaces the defect.  $4~\text{sizes}
+    \times 3~\text{positions} \times 3~\text{reps} = 36$~runs.  Tests
+    whether the position curve is a pure retrieval artifact.
+  \item \textbf{T1\_ISO:} $N = 1$ (single requirement in isolation).
+    All 36 defective variants $\times$ 2~reps $= 72$~runs.  Establishes
+    ceiling performance and validates the ground-truth labels.
+  \item \textbf{T1\_LABEL:} Non-monotonic requirement labels.
+    $3~\text{sizes}~(10, 30, 60) \times 3~\text{positions} \times
+    3~\text{reps} = 27$~runs.  Separates label bias from position bias.
+\end{itemize}
+
+Table~\ref{tab:design} summarizes the experimental conditions.
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of experimental conditions and run counts per model.}
+\label{tab:design}
+\small
+\begin{tabular}{@{}l l r@{}}
+\toprule
+\textbf{Condition} & \textbf{Design} & \textbf{Runs} \\
+\midrule
+T2 (main)       & 8 pairs $\times$ 5 separations $\times$ 4 reps       & 160 \\
+T1 (support)    & 4 sizes $\times$ 3 positions $\times$ 3 variants $\times$ 3 reps & 108 \\
+\midrule
+T2\_CLEAN       & 8 pairs $\times$ 5 separations                       & 40  \\
+T2\_OPEN        & 8 pairs $\times$ 2 separations $\times$ 2 reps       & 32  \\
+T1\_CLEAN       & 4 sizes $\times$ 5 reps                              & 20  \\
+T1\_MARKER      & 4 sizes $\times$ 3 positions $\times$ 3 reps         & 36  \\
+T1\_ISO         & 36 variants $\times$ 2 reps                          & 72  \\
+T1\_LABEL       & 3 sizes $\times$ 3 positions $\times$ 3 reps         & 27  \\
+\midrule
+\multicolumn{2}{@{}l}{\textbf{Total per model}}       & \textbf{495} \\
+\multicolumn{2}{@{}l}{\textbf{Grand total (3 models)}} & \textbf{$\approx$1,485} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% -----------------------------------------------------------------------------
+\subsection{Execution}
+\label{sec:method:execution}
+% -----------------------------------------------------------------------------
+
+All experiments are executed via the OpenRouter
+API\footnote{\url{https://openrouter.ai/}}, which provides a unified
+interface to models from different providers.  We select three models
+from distinct families to maximize diversity:
+
+\begin{enumerate}[nosep]
+  \item \textbf{Tencent Hunyuan 4 Flash} --- a large-context model
+    from the Hunyuan family.
+  \item \textbf{Muse Ember} --- an instruction-tuned model emphasizing
+    reasoning.
+  \item \textbf{DeepSeek V4.1 Flash} --- a cost-efficient model from
+    the DeepSeek family.
+\end{enumerate}
+
+For all runs, we set temperature $= 0$ and use a fixed random seed to
+maximize reproducibility.  Each run is an independent API call with no
+conversational history (zero-shot, single-turn).
+
+% -----------------------------------------------------------------------------
+\subsection{Metrics}
+\label{sec:method:metrics}
+% -----------------------------------------------------------------------------
+
+For each run, we parse the model's response to determine whether the
+injected defect was correctly identified (\emph{hit}) or missed.  We
+also record any \emph{false alarms}---requirements flagged as
+defective that are actually clean.
+
+The primary metrics are:
+
+\begin{itemize}[nosep]
+  \item \textbf{Hit rate} $= \frac{\text{true positives}}{\text{total
+    injected defects}}$, computed per condition.
+  \item \textbf{False alarm rate} $= \frac{\text{false
+    positives}}{\text{total clean requirements per run}}$, computed per
+    condition.
+\end{itemize}
+
+Confidence intervals are computed using the Wilson score
+interval~\citep{wilson1927score}, which is appropriate for binomial
+proportions with small sample sizes and avoids the known shortcomings
+of the Wald interval near boundary values.
+
+For the main experiment (T2), monotonic trends between separation
+distance $d$ and hit rate may additionally be assessed through
+rank-based correlation in future analysis.
+
+% -----------------------------------------------------------------------------
+\subsection{Prompt Design}
+\label{sec:method:prompt}
+% -----------------------------------------------------------------------------
+
+Each experimental run uses one of four prompt templates, all of which
+request structured JSON output:
+
+\begin{enumerate}[nosep]
+  \item \textbf{\texttt{t2\_default}} --- Contradiction detection.  The
+    model receives a system message defining its role as a requirements
+    quality analyst, followed by the full 120-requirement specification,
+    and an instruction to identify contradictions.  The expected response
+    is a JSON object listing the contradictory requirement IDs, the
+    defect type, and a brief explanation.  The instruction does not
+    specify how many contradictions to look for, to avoid priming the
+    model.
+  \item \textbf{\texttt{t2\_abstention}} --- Same as
+    \texttt{t2\_default} but with an added instruction emphasizing that
+    the model should \emph{only} report contradictions it is confident
+    about and may explicitly state uncertainty.  Used in the T2\_CLEAN
+    and T2\_OPEN control conditions.
+  \item \textbf{\texttt{t1\_default}} --- Single defect detection.  The
+    model receives a batch of requirements and is asked to identify any
+    quality defects (ambiguity, incompleteness, unverifiability).  The
+    response format is a JSON object per flagged requirement.
+  \item \textbf{\texttt{t1\_marker}} --- Marker token detection.  Same
+    structure as \texttt{t1\_default} but the defective requirement is
+    replaced by a nonsense token (\texttt{XYZZY-MARKER-42}).  Used in
+    the T1\_MARKER control condition.
+\end{enumerate}
+
+% =============================================================================
+\section{Resultados}
+\label{sec:results}
+% =============================================================================
+
+\PENDING{Apresentar os resultados do experimento.  Esta se\c{c}\~ao
+deve conter: (1) resultados dos controles validando o setup
+experimental, (2) resultados do experimento principal T2 mostrando
+hit rate por dist\^ancia de separa\c{c}\~ao para cada modelo,
+(3) resultados do experimento de suporte T1 mostrando hit rate por
+batch size, posi\c{c}\~ao e tipo de defeito, (4) an\'alise de false
+alarm rates, (5) intervalos de confian\c{c}a Wilson.}
+
+% --- T2 tables ---
+% \input{tables/tab_t2_separation.tex}
+% \input{tables/tab_t2_pair.tex}
+% \input{tables/tab_false_alarm_t2.tex}
+% \input{tables/tab_t2_open.tex}
+
+% --- T1 tables ---
+% \input{tables/tab_t1_size.tex}
+% \input{tables/tab_t1_position.tex}
+% \input{tables/tab_t1_heatmap.tex}
+% \input{tables/tab_t1_defect.tex}
+% \input{tables/tab_false_alarm_t1.tex}
+% \input{tables/tab_t1_marker.tex}
+% \input{tables/tab_t1_iso.tex}
+% \input{tables/tab_t1_label.tex}
+
+% \begin{figure}[htbp]
+%   \centering
+%   \includegraphics[width=0.9\textwidth]{figs/fig_t2_separation.png}
+%   \caption{Hit rate vs.\ contradiction spacing distance for T2 across all three models.}
+%   \label{fig:t2_hitrate}
+% \end{figure}
+
+% \begin{figure}[htbp]
+%   \centering
+%   \includegraphics[width=0.9\textwidth]{figs/fig_t1_heatmap.png}
+%   \caption{Hit rate heatmap for T1 across batch size, position, and defect type.}
+%   \label{fig:t1_heatmap}
+% \end{figure}
+
+% =============================================================================
+\section{Discuss\~ao}
+\label{sec:discussion}
+% =============================================================================
+
+\PENDING{Discutir os resultados.  A primeira subse\c{c}\~ao DEVE
+declarar explicitamente com qual dos 3 trabalhos (Tian et al.\ /
+LongPiBench, Wang / Multi-Needle, Li et al.\ / CONTRADOC) os
+resultados concordam.  Subse\c{c}\~oes adicionais devem abordar:
+(1) implica\c{c}\~oes pr\'aticas para analistas de requisitos que
+usam LLMs, (2) rela\c{c}\~ao entre resultados de T1 e T2,
+(3) diferen\c{c}as entre modelos, (4) papel do prompt design.}
+
+% =============================================================================
+\section{Amea\c{c}as \`a Validade}
+\label{sec:threats}
+% =============================================================================
+
+We organize threats to validity following the classification of
+\citet{wiegers2013software}.
+
+\paragraph{Internal validity.}
+The primary internal threat is the use of a \textbf{single synthetic
+corpus}.  The MediSched specification was constructed by the authors,
+not extracted from an industrial project.  While we followed IEEE 29148
+guidelines and ensured realistic requirement structures, synthetic
+requirements may not capture the full complexity and irregularity of
+real-world specifications.  Similarly, the injected defects were
+designed by the authors, which introduces potential researcher bias in
+what constitutes a ``detectable'' contradiction.
+
+To mitigate ordering effects beyond the controlled spacing variable, we
+include control conditions (T1\_LABEL, T1\_MARKER) and keep all other
+aspects of the specification constant across conditions.
+
+\paragraph{External validity.}
+Our findings are based on \textbf{three models from distinct families}
+(Hunyuan, Muse, DeepSeek), which provides diversity but remains a
+limited sample of the LLM landscape.  Results may not generalize to
+other architectures, particularly models with different context-window
+implementations or fine-tuning strategies.
+
+The specification is written \textbf{entirely in English}.  The
+behavior of LLMs on requirements specifications in other languages,
+particularly those with different syntactic structures, remains an open
+question.
+
+The MediSched domain (medical scheduling) is representative of
+enterprise software but may not capture domain-specific challenges of
+safety-critical, embedded, or regulatory contexts.
+
+\paragraph{Construct validity.}
+Our operationalization of ``contradiction'' is \textbf{researcher-defined}:
+we manually crafted pairs of requirements that we judged to be mutually
+exclusive.  While we verified each pair through independent review by
+both authors, the boundary between contradiction and mere tension or
+inconsistency is inherently subjective.  Different analysts might
+classify some of our pairs differently.
+
+The binary hit/miss metric does not capture partial detection---cases
+where the model identifies a tension but does not explicitly label it
+as a contradiction, or where it flags one requirement of the pair but
+not the other.
+
+\paragraph{Conclusion validity.}
+Each experimental cell contains \textbf{4 repetitions}, which provides
+reasonable precision for point estimates but limits the power to detect
+small effect sizes.  We address this by using \textbf{Wilson score
+confidence intervals}~\citep{wilson1927score}, which provide
+well-calibrated coverage even with small binomial samples, and by
+examining trends across the full range of spacing values rather than
+relying on individual pairwise comparisons.
+
+The use of temperature~$= 0$ and a fixed seed maximizes run-to-run
+reproducibility but means our results characterize the models'
+deterministic behavior rather than the distribution of responses under
+stochastic sampling.
+
+% =============================================================================
+\section{Conclus\~ao}
+\label{sec:conclusion}
+% =============================================================================
+
+\PENDING{Escrever conclus\~ao.  Deve incluir: (1) reafirma\c{c}\~ao
+da pergunta de pesquisa e resposta encontrada, (2) s\'intese dos
+principais achados (T2 e T1), (3) implica\c{c}\~oes pr\'aticas,
+(4) limita\c{c}\~oes principais, (5) trabalhos futuros (incluindo
+replica\c{c}\~ao com corpus industrial, outros idiomas, modelos
+com janela de contexto mais longa, e estudo de prompt engineering
+para mitigar efeitos posicionais).}
+
+% =============================================================================
+\section{Disponibilidade}
+\label{sec:availability}
+% =============================================================================
+
+The experimental corpus, prompt templates, raw model outputs, and
+analysis scripts are publicly available at:
+
+\begin{center}
+\PENDING{Inserir URL do reposit\'orio GitHub ap\'os publica\c{c}\~ao.}
+\end{center}
+
+% =============================================================================
+%  References
+% =============================================================================
+\bibliography{references}
+
+\end{document}
